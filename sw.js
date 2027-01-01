@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-alsighar-v2';
+const CACHE_NAME = 'noor-alsighar-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,7 +52,7 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => cached);
-      return url.includes('/verses/') && cached ? cached : networkFetch;
+      return /\/\d{3}_\d{3}\.jpg$/.test(url) && cached ? cached : networkFetch;
     })
   );
 });
