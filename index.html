@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نور الصغار — منصة تعلّم القرآن للأطفال (جزء عمّ وتبارك)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFFBF2;
+      --brand-teal: #0F766E;
+      --brand-amber: #D97706;
+      --ink: #1E293B;
+    }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .font-quran {
+      font-family: 'Amiri Quran', serif;
+      line-height: 2.05;
+    }
+
+    /* Cinematic Video Camera Motions per Ayah */
+    @keyframes camZoomIn {
+      0% { transform: scale(1.0) translate(0, 0); }
+      100% { transform: scale(1.14) translate(-1%, -1.5%); }
+    }
+    @keyframes camZoomOut {
+      0% { transform: scale(1.15) translate(1%, -1%); }
+      100% { transform: scale(1.0) translate(0, 0); }
+    }
+    @keyframes camPanRight {
+      0% { transform: scale(1.12) translate(-3%, 0); }
+      100% { transform: scale(1.12) translate(3%, -1%); }
+    }
+    @keyframes camPanLeft {
+      0% { transform: scale(1.12) translate(3%, 0); }
+      100% { transform: scale(1.12) translate(-3%, 1%); }
+    }
+    .cam-zoom-in  { animation: camZoomIn 9s ease-out forwards; }
+    .cam-zoom-out { animation: camZoomOut 9s ease-out forwards; }
+    .cam-pan-right { animation: camPanRight 9s ease-in-out forwards; }
+    .cam-pan-left { animation: camPanLeft 9s ease-in-out forwards; }
+    .cam-paused { animation-play-state: paused !important; }
+
+    /* Smooth Text Entrance */
+    @keyframes captionEnter {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .caption-enter {
+      animation: captionEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Soft Film Light Sheen */
+    @keyframes filmGlow {
+      0%, 100% { opacity: 0.16; }
+      50% { opacity: 0.34; }
+    }
+    .film-glow {
+      background: radial-gradient(circle at 25% 20%, rgba(251, 191, 36, 0.45), transparent 55%),
+                  radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.25), transparent 45%);
+      animation: filmGlow 6s ease-in-out infinite;
+    }
+
+    .ayah-active {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-amber-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button id="brandBtn" class="flex items-center gap-2 shrink-0 text-right group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-extrabold text-teal-900 text-lg">نور الصغار</div>
+          <div class="text-[11px] text-amber-700 font-medium">جزء عمّ وتبارك · 3–8 سنوات</div>
+        </div>
+      </button>
+
+      <!-- Main Tabs -->
+      <nav class="flex items-center gap-1 bg-amber-50/80 p-1 rounded-2xl border border-amber-100">
+        <button data-nav="path" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition bg-teal-700 text-white shadow-sm">المسار</button>
+        <button data-nav="progress" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-teal-900 hover:bg-white/70">رحلتي</button>
+        <button data-nav="parents" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-teal-900 hover:bg-white/70">ولي الأمر</button>
+      </nav>
+
+      <!-- Right Status -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center gap-1 bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border border-amber-200" title="النجوم المكتسبة">
+          <i data-lucide="star" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-amber-500 text-amber-500"></i>
+          <span id="headerStars">0</span>
+        </div>
+        <button id="muteToggleBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 flex items-center justify-center transition border border-teal-200" title="تشغيل أو كتم مؤثرات المكافآت">
+          <i data-lucide="volume-2" id="muteIcon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-5 space-y-6">
+
+    <!-- VIEW: PATH (CURRICULUM) -->
+    <section id="view-path" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-100">
+        <img src="assets/garden.jpg" alt="حديقة نور الصغار" class="w-full h-56 sm:h-72 object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-l from-teal-950/90 via-teal-900/65 to-transparent flex items-center">
+          <div class="p-5 sm:p-10 max-w-xl text-white space-y-2.5 sm:space-y-3">
+            <div class="inline-flex items-center gap-1.5 bg-amber-400/25 border border-amber-300/40 backdrop-blur px-3 py-1 rounded-full text-[11px] sm:text-sm font-bold text-amber-100">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              بتلاوة الشيخ محمود خليل الحصري · أسلوب المصحف المعلم
+            </div>
+            <h1 class="text-xl sm:text-4xl font-extrabold leading-snug">
+              اكتشف معنى كل آية في قصة متحرّكة كالفيديو
+            </h1>
+            <p class="text-teal-50 text-xs sm:text-base leading-relaxed">
+              رحلة متدرّجة للأطفال من عمر 3 إلى 8 سنوات: تبدأ من قصار السور وتصعد خطوة بخطوة حتى سورة الملك، مع حركة سينمائية وتلاوة متقنة لكل آية.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="continueJourneyBtn" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span id="continueBtnLabel">ابدأ من سورة الفاتحة</span>
+              </button>
+              <div class="bg-white/15 backdrop-blur px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border border-white/20">
+                أنجزت <span id="heroCompletedCount">0</span> من 49 وحدة
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Info Pills -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-3 border border-teal-100 shadow-sm flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 font-medium">المنهج الكامل</div>
+            <div class="font-extrabold text-teal-950 text-xs sm:text-sm">جزء عمّ وتبارك</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-amber-100 shadow-sm flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 font-medium">التلاوة المعتمدة</div>
+            <div class="font-extrabold text-amber-950 text-xs sm:text-sm">الشيخ الحصري</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-emerald-100 shadow-sm flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="film" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 font-medium">العرض البصري</div>
+            <div class="font-extrabold text-emerald-950 text-xs sm:text-sm">مشهد لكل آية</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-sky-100 shadow-sm flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+            <i data-lucide="smile" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 font-medium">الفئة العمرية</div>
+            <div class="font-extrabold text-sky-950 text-xs sm:text-sm">3 إلى 8 سنوات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <button data-level="all" class="level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-teal-700 text-white transition">الكل (49)</button>
+          <button data-level="1" class="level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 transition">🌱 3–4 سنوات</button>
+          <button data-level="2" class="level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 transition">🌿 5–6 سنوات</button>
+          <button data-level="3" class="level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 transition">🌳 7–8 سنوات</button>
+          <button data-level="done" class="level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-amber-50 transition">⭐ المكتملة</button>
+        </div>
+        <div class="relative w-full md:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="surahSearch" type="text" placeholder="ابحث عن سورة أو موضوع..." class="w-full pr-10 pl-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" />
+        </div>
+      </div>
+
+      <!-- Surah Grid -->
+      <div id="surahGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="emptySearchState" class="hidden text-center py-12 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="text-4xl mb-2">🔍</div>
+        <div class="font-bold text-slate-700">لم نجد سورة بهذا الاسم</div>
+        <p class="text-sm text-slate-500 mt-1">جرّب كتابة اسم آخر أو اختر «الكل» من الأعلى.</p>
+      </div>
+    </section>
+
+    <!-- VIEW: PROGRESS (MY JOURNEY) -->
+    <section id="view-progress" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 border border-amber-100 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-teal-950">رحلتي في تعلّم القرآن</h2>
+            <p class="text-sm text-slate-600 mt-1">كل سورة تفهمها وتستمع إليها تقرّبك من الوصول إلى سورة الملك.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 text-center">
+              <div class="text-xs text-amber-800 font-bold">النجوم</div>
+              <div id="progStars" class="text-2xl font-extrabold text-amber-600">0</div>
+            </div>
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl px-4 py-2 text-center">
+              <div class="text-xs text-teal-800 font-bold">السور المكتملة</div>
+              <div class="text-2xl font-extrabold text-teal-700"><span id="progCompleted">0</span>/49</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+            <span>التقدم الكلي نحو سورة الملك</span>
+            <span id="progPercentLabel">0%</span>
+          </div>
+          <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progBarTotal" class="h-full bg-gradient-to-l from-amber-500 to-teal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="levelProgressCards"></div>
+
+      <div class="bg-white rounded-3xl p-6 border border-amber-100 shadow-sm">
+        <h3 class="text-lg font-extrabold text-teal-950 mb-4 flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+          أوسمة البطل الصغير
+        </h3>
+        <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: PARENTS DASHBOARD -->
+    <section id="view-parents" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 border border-teal-100 shadow-sm space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-teal-950">لوحة ولي الأمر والإعدادات</h2>
+            <p class="text-sm text-slate-600 mt-1">تحكّم في وقت المشاهدة اليومي، وإعدادات الترديد، وسلامة المحتوى.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">خالي تماماً من الإعلانات</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="font-bold text-teal-950 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-teal-600"></i>
+              الحد اليومي المقترح للمشاهدة
+            </div>
+            <div class="flex flex-wrap gap-2" id="limitBtns">
+              <button data-limit="10" class="limit-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border transition">10 دقائق</button>
+              <button data-limit="15" class="limit-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border transition">15 دقيقة</button>
+              <button data-limit="20" class="limit-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border transition">20 دقيقة</button>
+              <button data-limit="30" class="limit-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border transition">30 دقيقة</button>
+            </div>
+            <p class="text-xs text-slate-500">مؤقت لطيف يساعد الطفل على التوقف في الوقت المناسب دون عناد.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="font-bold text-teal-950 flex items-center gap-2">
+              <i data-lucide="repeat" class="w-4 h-4 text-amber-600"></i>
+              وضع «المصحف المعلم» الافتراضي
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-700">مهلة الترديد بعد كل آية</span>
+              <select id="parentPauseSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                <option value="0">بدون توقف</option>
+                <option value="3">3 ثوانٍ للترديد</option>
+                <option value="5">5 ثوانٍ للترديد</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-700">تكرار كل آية تلقائياً</span>
+              <select id="parentRepeatSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                <option value="1">مرة واحدة</option>
+                <option value="2">مرتان</option>
+                <option value="3">3 مرات</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-2">
+          <div class="font-extrabold text-teal-900 text-sm flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-700"></i>
+            الضبط الصوتي والمنهجي
+          </div>
+          <p class="text-xs sm:text-sm text-teal-900/90 leading-relaxed">
+            تُجلب التلاوات الحقيقية بصوت <strong>الشيخ محمود خليل الحصري (128 kbps)</strong> آية بآية مع النص العثماني الموثق من شبكة Islamic Network / AlQuran Cloud، بدون أي توليد صوتي بالذكاء الاصطناعي لضمان سلامة المخارج وأحكام التجويد. كما لا توجد أي موسيقى خلفية أثناء التلاوة. المشاهد المصوّرة تركّز على الطبيعة والمعنى التربوي دون تجسيد الأنبياء أو الملائكة.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <span class="text-xs text-slate-500">يتم حفظ تقدم طفلك محلياً في هذا المتصفح فقط.</span>
+          <button id="openResetModalBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold transition">
+            إعادة تعيين التقدّم
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-amber-100 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>نور الصغار · نموذج منصة تفاعلية للأطفال لتعلّم جزئي عمّ وتبارك</div>
+      <div>التلاوة: الشيخ محمود خليل الحصري (عبر AlQuran Cloud CDN)</div>
+    </div>
+  </footer>
+
+  <!-- LESSON MODAL (Interactive Video Classroom) -->
+  <div id="lessonModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-[#FFFBF2] w-full max-w-4xl rounded-3xl shadow-2xl border border-amber-200 overflow-hidden my-auto max-h-[96vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-l from-teal-800 to-teal-600 text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span id="modalLevelBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">المستوى الأول</span>
+            <span id="modalMeta" class="text-[11px] sm:text-xs text-teal-100"></span>
+          </div>
+          <h3 id="modalTitle" class="text-lg sm:text-2xl font-extrabold mt-0.5 truncate">سورة الفاتحة</h3>
+        </div>
+        <button id="closeModalBtn" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Sub-tabs (fit cleanly on mobile without clipping) -->
+      <div class="px-3 sm:px-4 py-2 bg-white border-b border-amber-100 grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
+        <button data-ltab="story" class="lesson-tab py-2 px-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-500 text-white transition flex items-center justify-center gap-1">
+          <i data-lucide="clapperboard" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">القصة والفيديو</span>
+        </button>
+        <button data-ltab="audio" class="lesson-tab py-2 px-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 transition flex items-center justify-center gap-1">
+          <i data-lucide="headphones" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">التلاوة</span>
+        </button>
+        <button data-ltab="quiz" class="lesson-tab py-2 px-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-teal-50 transition flex items-center justify-center gap-1">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">الاختبار (+5⭐)</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-3 sm:p-5 overflow-y-auto flex-1 space-y-4">
+
+        <!-- SUB-TAB 1: CINEMATIC VIDEO STORYBOOK FOR EVERY AYAH -->
+        <div id="ltab-story" class="space-y-3.5">
+          <!-- Video Stage -->
+          <div class="relative rounded-3xl overflow-hidden shadow-lg border-2 border-amber-200 bg-slate-950 aspect-[4/3] sm:aspect-[16/9]">
+            <img id="storyImg" src="" alt="مشهد توضيحي" class="w-full h-full object-cover cam-zoom-in" />
+
+            <!-- Ambient glow sheen -->
+            <div class="absolute inset-0 film-glow pointer-events-none"></div>
+
+            <!-- Live Canvas Floating Particles (stars, golden fireflies, sparkles) -->
+            <canvas id="sceneParticles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Top Overlay Bar -->
+            <div class="absolute inset-x-0 top-0 p-2.5 sm:p-3.5 flex items-center justify-between gap-2 bg-gradient-to-b from-slate-950/70 to-transparent">
+              <div class="bg-slate-950/70 backdrop-blur text-white text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/15">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse" id="liveVideoDot"></span>
+                <span id="sceneStepLabel">آية 1 من 7</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <label class="hidden sm:flex items-center gap-1.5 bg-slate-950/65 backdrop-blur text-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/15 cursor-pointer">
+                  <input type="checkbox" id="videoVoiceSync" checked class="accent-amber-400 w-3.5 h-3.5" />
+                  صوت الشيخ الحصري
+                </label>
+                <button id="toggleVideoPlayBtn" class="px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1 shadow transition">
+                  <i data-lucide="play" id="videoPlayIcon" class="w-3.5 h-3.5 fill-current"></i>
+                  <span id="videoPlayText">تشغيل الفيديو</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Cinematic Caption Card (ultra-legible on mobile) -->
+            <div class="absolute inset-x-0 bottom-0 p-2.5 sm:p-4 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent">
+              <div id="captionBox" class="bg-slate-950/65 backdrop-blur-md rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 border border-amber-300/25 shadow-lg space-y-1">
+                <div id="sceneAyah" class="font-quran text-lg sm:text-2xl text-amber-300 leading-relaxed text-center"></div>
+                <p id="sceneText" class="text-xs sm:text-base font-medium text-white/95 leading-relaxed text-center"></p>
+              </div>
+            </div>
+
+            <!-- Progress Timeline Line -->
+            <div class="absolute inset-x-0 bottom-0 h-1.5 bg-white/20">
+              <div id="videoProgressFill" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Compact Video Scrubber / Controls -->
+          <div class="bg-white rounded-2xl px-3 py-2.5 border border-amber-100 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="prevSceneBtn" class="px-3 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1 transition shrink-0">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                الآية السابقة
+              </button>
+              <div class="text-[11px] sm:text-xs font-bold text-slate-500 truncate text-center" id="sceneStatusText">
+                اضغط «تشغيل الفيديو» لمشاهدة السورة كاملة
+              </div>
+              <button id="nextSceneBtn" class="px-3 sm:px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1 transition shrink-0">
+                الآية التالية
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <!-- Scrollable Ayah Pills Timeline -->
+            <div id="sceneDots" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 justify-center flex-wrap"></div>
+          </div>
+
+          <!-- Loading note if fetching remaining ayahs -->
+          <div id="storyLoadingHint" class="hidden text-center text-xs font-bold text-teal-800 bg-teal-50 border border-teal-100 rounded-2xl py-2 px-3">
+            جاري تحميل جميع آيات السورة وتلاوتها لتجهيز الفيديو الكامل...
+          </div>
+
+          <!-- Daily Good Deed Card -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 text-lg">🌟</div>
+            <div>
+              <div class="font-extrabold text-amber-900 text-xs sm:text-sm">تحدّي اليوم للبطل الصغير</div>
+              <p id="storyDeed" class="text-xs sm:text-sm text-amber-950 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: AL-HUSARY AUDIO PLAYER -->
+        <div id="ltab-audio" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl p-4 border border-teal-100 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center">
+                  <i data-lucide="mic" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-extrabold text-teal-950 text-sm">الشيخ محمود خليل الحصري</div>
+                  <div class="text-xs text-slate-500" id="audioStatusLabel">جاهز للتشغيل · تلاوة متقنة آية بآية</div>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full cursor-pointer text-xs font-bold text-amber-900">
+                <input type="checkbox" id="muallimToggle" class="accent-amber-600 w-4 h-4" />
+                وضع «المصحف المعلم» (وقفة للترديد)
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-2">
+                <button id="prevAyahBtn" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition" title="الآية السابقة">
+                  <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                </button>
+                <button id="playAudioBtn" class="px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-600 text-white font-extrabold text-sm flex items-center gap-2 shadow transition">
+                  <i data-lucide="play" id="playAudioIcon" class="w-4 h-4 fill-current"></i>
+                  <span id="playAudioText">تشغيل الآية</span>
+                </button>
+                <button id="nextAyahBtn" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition" title="الآية التالية">
+                  <i data-lucide="skip-back" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="text-slate-500">التكرار:</span>
+                <select id="repeatSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+                  <option value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="3">3×</option>
+                </select>
+                <span class="text-slate-500">الوقفة:</span>
+                <select id="pauseSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+                  <option value="0">0 ث</option>
+                  <option value="3">3 ث</option>
+                  <option value="5">5 ث</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="repeatBanner" class="hidden bg-amber-100 text-amber-900 border border-amber-300 rounded-2xl px-4 py-2 text-sm font-extrabold text-center">
+              🗣️ الآن دورك! ردّد الآية بصوت جميل... (<span id="pauseCountdown">3</span> ث)
+            </div>
+
+            <div id="audioErrorBox" class="hidden bg-rose-50 text-rose-800 border border-rose-200 rounded-2xl px-4 py-2.5 text-xs leading-relaxed"></div>
+          </div>
+
+          <div id="ayahLoading" class="hidden text-center py-8 text-teal-800 font-bold text-sm">
+            جاري تحميل الآيات والتلاوة الموثقة من شبكة القرآن الكريم...
+          </div>
+          <div id="ayahList" class="space-y-2.5"></div>
+          <audio id="quranAudio" preload="none"></audio>
+        </div>
+
+        <!-- SUB-TAB 3: QUIZ -->
+        <div id="ltab-quiz" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-amber-100 shadow-sm space-y-4">
+            <div class="inline-flex items-center gap-1.5 bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-xs font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              سؤال فهم المعنى
+            </div>
+            <h4 id="quizQuestion" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed"></h4>
+            <div id="quizOptions" class="grid grid-cols-1 gap-2.5"></div>
+            <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm font-bold leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-white border-t border-amber-100 px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+        <button id="markCompleteBtn" class="px-3.5 sm:px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-sm">
+          <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="markCompleteLabel">أتممت السورة (+10 ⭐)</span>
+        </button>
+        <button id="goNextSurahBtn" class="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-1 shrink-0">
+          السورة التالية
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">هل أنت متأكد من إعادة التعيين؟</h3>
+      <p class="text-sm text-slate-600">سيتم مسح جميع النجوم والسور المكتملة المحفوظة على هذا الجهاز.</p>
+      <div class="flex gap-2 pt-2">
+        <button id="cancelResetBtn" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-sm">إلغاء</button>
+        <button id="confirmResetBtn" class="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 font-bold text-white text-sm">نعم، امسح التقدّم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-teal-900 text-white px-5 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // Generated Illustration Assets (5 cohesive Pixar-inspired 3D scenes)
+    const IMG_GARDEN = "assets/garden.jpg";
+    const IMG_NIGHT  = "assets/night.jpg";
+    const IMG_MEADOW = "assets/meadow.jpg";
+    const IMG_DESERT = "assets/desert.jpg";
+    const IMG_WINDOW = "assets/window.jpg";
+
+    const SCENE_GALLERY = [IMG_GARDEN, IMG_MEADOW, IMG_DESERT, IMG_WINDOW, IMG_NIGHT];
+    const CAM_MODES = ["cam-zoom-in", "cam-pan-right", "cam-zoom-out", "cam-pan-left"];
+
+    // Quote helper — wraps every Quranic ayah in "..."
+    function quoteAyah(text) {
+      const clean = String(text || "").trim().replace(/^["“]+|["”]+$/g, "");
+      return `"${clean}"`;
+    }
+
+    // Complete 49-unit Progressive Curriculum
+    const SURAHS = [
+      // Level 1: 3-4 years (12 units)
+      { id: 1,   name: "الفاتحة",  verses: 7,  level: 1, juz: "أساسية", theme: "حمد الله وطلب الهداية", img: IMG_GARDEN },
+      { id: 114, name: "الناس",    verses: 6,  level: 1, juz: "عمّ",     theme: "الاستعاذة بالله ليحمينا من الشر", img: IMG_WINDOW },
+      { id: 113, name: "الفلق",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله رب الصباح يحفظنا دائماً", img: IMG_DESERT },
+      { id: 112, name: "الإخلاص",  verses: 4,  level: 1, juz: "عمّ",     theme: "الله واحد أحد لا يشبهه شيء", img: IMG_NIGHT },
+      { id: 111, name: "المسد",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله ينصر الحق على الأذى", img: IMG_WINDOW },
+      { id: 110, name: "النصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "نسبّح الله ونستغفره عند الفرح والنجاح", img: IMG_MEADOW },
+      { id: 109, name: "الكافرون", verses: 6,  level: 1, juz: "عمّ",     theme: "الثبات على عبادة الله وحده", img: IMG_GARDEN },
+      { id: 108, name: "الكوثر",   verses: 3,  level: 1, juz: "عمّ",     theme: "الله أعطانا الخير الكثير فنصلي ونشكر", img: IMG_MEADOW },
+      { id: 107, name: "الماعون",  verses: 7,  level: 1, juz: "عمّ",     theme: "مساعدة اليتيم والمحتاج وإتقان الصلاة", img: IMG_GARDEN },
+      { id: 106, name: "قريش",     verses: 4,  level: 1, juz: "عمّ",     theme: "نشكر الله على نعمة الطعام والأمان", img: IMG_DESERT },
+      { id: 105, name: "الفيل",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله يحمي بيته الحرام بقوته", img: IMG_DESERT },
+      { id: 103, name: "العصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "قيمة الوقت والإيمان والعمل الصالح", img: IMG_GARDEN },
+
+      // Level 2: 5-6 years (18 units)
+      { id: 104, name: "الهمزة",   verses: 9,  level: 2, juz: "عمّ", theme: "لطف اللسان وعدم السخرية من الآخرين", img: IMG_GARDEN },
+      { id: 102, name: "التكاثر",  verses: 8,  level: 2, juz: "عمّ", theme: "شكر النعم وعدم الانشغال عن الخير", img: IMG_MEADOW },
+      { id: 101, name: "القارعة",  verses: 11, level: 2, juz: "عمّ", theme: "الأعمال الصالحة تثقّل ميزان الخير", img: IMG_NIGHT },
+      { id: 100, name: "العاديات", verses: 11, level: 2, juz: "عمّ", theme: "التفكّر والامتنان لنعم الله", img: IMG_DESERT },
+      { id: 99,  name: "الزلزلة",  verses: 8,  level: 2, juz: "عمّ", theme: "كل خير صغير يراه الله ويجزي به", img: IMG_GARDEN },
+      { id: 98,  name: "البينة",   verses: 8,  level: 2, juz: "عمّ", theme: "الصدق في العبادة والعمل الطيب", img: IMG_WINDOW },
+      { id: 97,  name: "القدر",    verses: 5,  level: 2, juz: "عمّ", theme: "ليلة القدر المباركة خير من ألف شهر", img: IMG_WINDOW },
+      { id: 96,  name: "العلق",    verses: 19, level: 2, juz: "عمّ", theme: "حب القراءة والعلم باسم الله", img: IMG_WINDOW },
+      { id: 95,  name: "التين",    verses: 8,  level: 2, juz: "عمّ", theme: "الله خلق الإنسان في أحسن صورة", img: IMG_MEADOW },
+      { id: 94,  name: "الشرح",    verses: 8,  level: 2, juz: "عمّ", theme: "إن مع العسر يسراً وطمأنينة القلب", img: IMG_MEADOW },
+      { id: 93,  name: "الضحى",    verses: 11, level: 2, juz: "عمّ", theme: "الله لا يترك عباده ويحب اللطف باليتيم", img: IMG_DESERT },
+      { id: 92,  name: "الليل",    verses: 21, level: 2, juz: "عمّ", theme: "الكرم والعطاء ييسّر طريق الخير", img: IMG_NIGHT },
+      { id: 91,  name: "الشمس",    verses: 15, level: 2, juz: "عمّ", theme: "تزكية النفس بالأخلاق الجميلة", img: IMG_DESERT },
+      { id: 90,  name: "البلد",    verses: 20, level: 2, juz: "عمّ", theme: "إطعام الجائع والصبر والرحمة", img: IMG_GARDEN },
+      { id: 89,  name: "الفجر",    verses: 30, level: 2, juz: "عمّ", theme: "النفس المطمئنة تعود إلى ربها سعيدة", img: IMG_DESERT },
+      { id: 88,  name: "الغاشية",  verses: 26, level: 2, juz: "عمّ", theme: "التفكّر في الإبل والسماء والجبال والأرض", img: IMG_DESERT },
+      { id: 87,  name: "الأعلى",   verses: 19, level: 2, juz: "عمّ", theme: "تسبيح الله الذي خلق وسوّى وهدى", img: IMG_MEADOW },
+      { id: 86,  name: "الطارق",   verses: 17, level: 2, juz: "عمّ", theme: "النجم الثاقب وحفظ الله لكل نفس", img: IMG_NIGHT },
+
+      // Level 3: 7-8 years (19 units)
+      { id: 85, name: "البروج",   verses: 22, level: 3, juz: "عمّ",   theme: "قصة الصبر والثبات على الإيمان", img: IMG_NIGHT },
+      { id: 84, name: "الانشقاق", verses: 25, level: 3, juz: "عمّ",   theme: "السعي في الحياة نحو رضا الله", img: IMG_NIGHT },
+      { id: 83, name: "المطففين", verses: 36, level: 3, juz: "عمّ",   theme: "الأمانة والعدل في البيع والمعاملة", img: IMG_GARDEN },
+      { id: 82, name: "الانفطار", verses: 19, level: 3, juz: "عمّ",   theme: "عظمة يوم القيامة وحسن الظن بالله", img: IMG_NIGHT },
+      { id: 81, name: "التكوير",  verses: 29, level: 3, juz: "عمّ",   theme: "بديع صنع الله والقرآن هداية للعالمين", img: IMG_DESERT },
+      { id: 80, name: "عبس",      verses: 42, level: 3, juz: "عمّ",   theme: "احترام الجميع ونعم الله في الطعام والنبات", img: IMG_MEADOW },
+      { id: 79, name: "النازعات", verses: 46, level: 3, juz: "عمّ",   theme: "قدرة الله في خلق السماء والأرض والجبال", img: IMG_NIGHT },
+      { id: 78, name: "النبأ",    verses: 40, level: 3, juz: "عمّ",   theme: "نعم الكون العظيمة وجزاء المحسنين", img: IMG_MEADOW },
+      { id: 77, name: "المرسلات", verses: 50, level: 3, juz: "تبارك", theme: "آيات الله في الرياح والمطر والطبيعة", img: IMG_MEADOW },
+      { id: 76, name: "الإنسان",  verses: 31, level: 3, juz: "تبارك", theme: "الشكر وإطعام المسكين واليتيم والأسير", img: IMG_GARDEN },
+      { id: 75, name: "القيامة",  verses: 40, level: 3, juz: "تبارك", theme: "حرص المسلم على حفظ القرآن وفهمه", img: IMG_WINDOW },
+      { id: 74, name: "المدثر",   verses: 56, level: 3, juz: "تبارك", theme: "النظافة والهمّة في نشر الخير", img: IMG_GARDEN },
+      { id: 73, name: "المزمل",   verses: 20, level: 3, juz: "تبارك", theme: "ترتيل القرآن والصبر الجميل", img: IMG_WINDOW },
+      { id: 72, name: "الجن",     verses: 28, level: 3, juz: "تبارك", theme: "جمال القرآن ودهشة من يسمعه بقلب واعٍ", img: IMG_NIGHT },
+      { id: 71, name: "نوح",      verses: 28, level: 3, juz: "تبارك", theme: "بركات الاستغفار والمطر والأنهار والجنات", img: IMG_MEADOW },
+      { id: 70, name: "المعارج",  verses: 44, level: 3, juz: "تبارك", theme: "صفات أهل الجنة: الصلاة والصدق والأمانة", img: IMG_GARDEN },
+      { id: 69, name: "الحاقة",   verses: 52, level: 3, juz: "تبارك", theme: "الاستعداد ليوم الحساب بالخير", img: IMG_NIGHT },
+      { id: 68, name: "القلم",    verses: 52, level: 3, juz: "تبارك", theme: "الأخلاق العظيمة والرحمة في قصة أصحاب الجنة", img: IMG_MEADOW },
+      { id: 67, name: "الملك",    verses: 30, level: 3, juz: "تبارك", theme: "اتقان خلق السماوات السبع والنجوم والطير", img: IMG_NIGHT }
+    ];
+
+    // Full Ayah-by-Ayah Child-Friendly Explanations for Featured Surahs
+    const FEATURED = {
+      1: {
+        scenes: [
+          { img: IMG_GARDEN, ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "نبدأ كل عمل جميل بذكر اسم الله الواسع الرحمة حتى يبارك لنا فيه." },
+          { img: IMG_MEADOW, ayah: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", text: "نشكر الله الذي خلق السماء والأشجار والطيور وكل شيء جميل حولنا." },
+          { img: IMG_DESERT, ayah: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "الله رحيم جداً بنا، يحبنا ويرزقنا الطعام والأمان والحنان في كل وقت." },
+          { img: IMG_NIGHT,  ayah: "مَٰلِكِ يَوْمِ ٱلدِّينِ", text: "الله وحده هو الملك العادل الذي يجازي أهل الخير على أعمالهم الطيبة." },
+          { img: IMG_WINDOW, ayah: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text: "نعبد الله وحده ونطلب منه العون والقوة في دراستنا وأخلاقنا." },
+          { img: IMG_GARDEN, ayah: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", text: "ندعو الله في كل صلاة أن يرشدنا إلى طريق الخير والصدق والأخلاق الحسنة." },
+          { img: IMG_MEADOW, ayah: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", text: "طريق الأنبياء والصالحين الذين أطاعوا الله وفازوا بسعادة الدنيا والجنة." }
+        ],
+        deed: "قل اليوم «الحمد لله» ثلاث مرات عند تذكّر نعم جميلة تحبها.",
+        quiz: {
+          q: "ماذا نطلب من الله في سورة الفاتحة عندما نقول \"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\"؟",
+          options: ["أن يرشدنا إلى طريق الخير والصواب", "أن نلعب طوال الليل", "أن نغضب من أصدقائنا"],
+          answer: 0,
+          explain: "أحسنت! الصراط المستقيم هو طريق الخير الذي يرضي الله."
+        }
+      },
+      114: {
+        scenes: [
+          { img: IMG_WINDOW, ayah: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", text: "عندما نشعر بالخوف أو نذهب للنوم، نحتمي بالله الذي خلقنا ويربّينا بنعمه." },
+          { img: IMG_NIGHT,  ayah: "مَلِكِ ٱلنَّاسِ", text: "الله هو الملك القوي الذي يدبّر كل أمور الكون ويحمينا دائماً." },
+          { img: IMG_GARDEN, ayah: "إِلَٰهِ ٱلنَّاسِ", text: "الله وحده هو الذي نعبده وندعوه وقت الفرح ووقت الحاجة." },
+          { img: IMG_WINDOW, ayah: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", text: "نطلب من الله أن يبعد عنا كل فكرة مزعجة أو همس يدعو للشر." },
+          { img: IMG_NIGHT,  ayah: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", text: "الوسوسة تزول بسرعة عندما نذكر الله ونثق بحمايته." },
+          { img: IMG_DESERT, ayah: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", text: "الله يحمينا من أي أذى ظاهر أو خفي، فنتوكل عليه باطمئنان." }
+        ],
+        deed: "اقرأ سورة الناس مع ماما أو بابا قبل النوم الليلة.",
+        quiz: {
+          q: "بمن نستعيذ ونحتمي في سورة الناس؟",
+          options: ["بالله رب الناس", "بالألعاب فقط", "بالظلام"],
+          answer: 0,
+          explain: "رائع! الله وحده هو الحافظ الذي يحمينا دائماً."
+        }
+      },
+      113: {
+        scenes: [
+          { img: IMG_DESERT, ayah: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", text: "نحتمي بالله رب الصباح الجميل الذي يشقّ ظلام الليل بنور الفجر." },
+          { img: IMG_GARDEN, ayah: "مِن شَرِّ مَا خَلَقَ", text: "الله يحفظنا برحمته من كل ما قد يضرّنا في يومنا." },
+          { img: IMG_NIGHT,  ayah: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", text: "عندما يأتي الليل المظلم نشعر بالأمان لأن الله يرعانا." },
+          { img: IMG_WINDOW, ayah: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", text: "نبتعد عن كل أذى ونحصّن أنفسنا بذكر الله الطيب." },
+          { img: IMG_MEADOW, ayah: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", text: "نحب الخير لأصدقائنا دائماً وندعو الله أن يحفظ نعمنا." }
+        ],
+        deed: "إذا رأيت عند صديقك لعبة جميلة، قل: «ما شاء الله، بارك الله له».",
+        quiz: {
+          q: "ما معنى «رب الفلق» في سورة الفلق؟",
+          options: ["رب الصباح الذي يطلع النور", "صاحب البحر فقط", "وقت النوم"],
+          answer: 0,
+          explain: "ممتاز! الفلق هو نور الصباح الجميل."
+        }
+      },
+      112: {
+        scenes: [
+          { img: IMG_NIGHT,  ayah: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", text: "الله واحد لا شريك له، هو الذي خلق القمر والنجوم وكل الكون." },
+          { img: IMG_GARDEN, ayah: "ٱللَّهُ ٱلصَّمَدُ", text: "كل المخلوقات تحتاج إلى الله وتدعوه، أما الله فلا يحتاج إلى أحد." },
+          { img: IMG_WINDOW, ayah: "لَمْ يَلِدْ وَلَمْ يُولَدْ", text: "الله عظيم وأزلي، ليس له والد ولا ولد سبحانه." },
+          { img: IMG_MEADOW, ayah: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", text: "لا يوجد أي شيء يشبه الله أو يعادله في عظمته ورحمته." }
+        ],
+        deed: "تذكّر أن الله معك ويرى عملك الطيب حتى لو لم يرك أحد.",
+        quiz: {
+          q: "ما معنى \"ٱللَّهُ ٱلصَّمَدُ\" في سورة الإخلاص؟",
+          options: ["الذي يقصده الجميع ويحتاجون إليه", "الذي يسافر بعيداً", "الذي ينام ليلاً"],
+          answer: 0,
+          explain: "ممتاز! جميع المخلوقات تلجأ إلى الله في حاجاتها."
+        }
+      },
+      108: {
+        scenes: [
+          { img: IMG_MEADOW, ayah: "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ", text: "الكوثر هو الخير الكثير والنهر الجميل في الجنة الذي أهداه الله لنبينا." },
+          { img: IMG_GARDEN, ayah: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", text: "عندما يرزقنا الله النعم نشكره بالصلاة والصدقة ومساعدة الآخرين." },
+          { img: IMG_DESERT, ayah: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", text: "من يحب الخير ويعبد الله يبقى ذكره طيباً ومباركاً دائماً." }
+        ],
+        deed: "شارك لعبتك أو طعامك اليوم مع أخيك أو صديقك شكراً لله.",
+        quiz: {
+          q: "كيف نشكر الله على النعم الكثيرة كما تعلّمنا سورة الكوثر؟",
+          options: ["بالصلاة وإكرام الناس بالخير", "بترك الصلاة", "بإخفاء كل النعم عن الجميع"],
+          answer: 0,
+          explain: "بارك الله فيك! الشكر يكون بالصلاة والعطاء."
+        }
+      },
+      103: {
+        scenes: [
+          { img: IMG_DESERT, ayah: "وَٱلْعَصْرِ", text: "يقسم الله بالزمن والوقت ليعلّمنا أن كل دقيقة تمرّ علينا ثمينة جداً." },
+          { img: IMG_WINDOW, ayah: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", text: "من يضيّع وقته في الكسل والأشياء غير المفيدة يخسر كنزه الغالي." },
+          { img: IMG_GARDEN, ayah: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", text: "الرابحون هم أهل الإيمان والعمل الطيب الذين ينصحون بعضهم بالصدق والصبر." }
+        ],
+        deed: "رتّب غرفتك أو اقرأ صفحة مفيدة اليوم لتحافظ على وقتك الثمين.",
+        quiz: {
+          q: "بمَ ينصح الأصدقاء الصالحون بعضهم في سورة العصر؟",
+          options: ["بالحق والصبر", "بالغضب والصراخ", "بإضاعة الوقت"],
+          answer: 0,
+          explain: "أحسنت يا بطل! التواصي بالحق والصبر من أسباب النجاح."
+        }
+      }
+    };
+
+    const LEVEL_META = {
+      1: { label: "المستوى الأول · 3–4 سنوات", short: "3–4 سنوات", desc: "البدايات والغرس وقصار السور اليومية" },
+      2: { label: "المستوى الثاني · 5–6 سنوات", short: "5–6 سنوات", desc: "قصص وعادات جميلة من جزء عمّ" },
+      3: { label: "المستوى الثالث · 7–8 سنوات", short: "7–8 سنوات", desc: "التأمل والتوسع حتى سورة الملك" }
+    };
+
+    // Safe localStorage State
+    const STORAGE_KEY = "noor_alsighar_v1";
+    const defaultState = {
+      completed: [],
+      stars: 0,
+      lastSurahId: 1,
+      dailyLimitMin: 15,
+      muallimEnabled: true,
+      muallimPauseSec: 3,
+      repeatCount: 1,
+      sfxMuted: false,
+      quizSolved: {}
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") state = { ...defaultState, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    // Active UI State
+    let currentFilter = "all";
+    let searchQuery = "";
+    let activeSurah = null;
+    let activeTab = "story";
+    let activeSceneIdx = 0;
+    let sceneList = []; // Every ayah in the surah: [{numberInSurah, ayah, text, img, audio}]
+    let loadedAyahs = [];
+    let currentAyahIdx = 0;
+    let repeatDone = 0;
+    let pauseTimer = null;
+    let isAudioPlaying = false;
+    let isVideoPlaying = false;
+    let videoSlideTimer = null;
+    let videoProgressTimer = null;
+    let audioCache = {};
+
+    // Web Audio Chime (ONLY for quiz/reward feedback, never during recitation)
+    function playChime(type = "win") {
+      if (state.sfxMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = type === "win" ? [523.25, 659.25, 783.99] : [330, 261.63];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.32);
+        });
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
+    }
+
+    // Floating Particle System on Video Stage Canvas
+    let particles = [];
+    let particleRaf = null;
+    function initParticles() {
+      const canvas = document.getElementById("sceneParticles");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(rect.width, 320);
+      canvas.height = Math.max(rect.height, 200);
+      particles = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.25 - Math.random() * 0.45,
+        alpha: 0.3 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.35 ? "253, 224, 71" : "255, 255, 255"
+      }));
+    }
+
+    function startParticleLoop() {
+      stopParticleLoop();
+      const canvas = document.getElementById("sceneParticles");
+      if (!canvas) return;
+      initParticles();
+      const ctx = canvas.getContext("2d");
+      const draw = (t) => {
+        if (!canvas.width || !canvas.height) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -8) { p.y = canvas.height + 8; p.x = Math.random() * canvas.width; }
+          if (p.x < -8) p.x = canvas.width + 8;
+          if (p.x > canvas.width + 8) p.x = -8;
+          const twinkle = 0.55 + 0.45 * Math.sin(t * 0.002 + p.phase);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, ${(p.alpha * twinkle).toFixed(2)})`;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = `rgba(${p.color}, 0.8)`;
+          ctx.fill();
+        }
+        particleRaf = requestAnimationFrame(draw);
+      };
+      particleRaf = requestAnimationFrame(draw);
+    }
+
+    function stopParticleLoop() {
+      if (particleRaf) {
+        cancelAnimationFrame(particleRaf);
+        particleRaf = null;
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("lessonModal").classList.contains("hidden") && activeTab === "story") {
+        initParticles();
+      }
+    });
+
+    // Build default quiz & deed
+    function getSurahMetaContent(surah) {
+      if (FEATURED[surah.id]) return FEATURED[surah.id];
+      return {
+        scenes: [],
+        deed: `استمع إلى آيات سورة ${surah.name} وردّدها خلف الشيخ الحصري مرة واحدة اليوم.`,
+        quiz: {
+          q: `ما هي الفكرة الرئيسية الجميلة التي تتحدث عنها سورة ${surah.name}؟`,
+          options: [surah.theme, "اللعب المستمر وإهمال الصلاة", "ترك مساعدة الآخرين"],
+          answer: 0,
+          explain: `أحسنت! سورة ${surah.name} تعلّمنا: ${surah.theme}.`
+        }
+      };
+    }
+
+    // Build FULL Ayah-by-Ayah scenes for any surah
+    function buildFullScenes(surah, fetchedAyahs) {
+      const feat = FEATURED[surah.id];
+      if (fetchedAyahs && fetchedAyahs.length > 0) {
+        return fetchedAyahs.map((a, i) => {
+          const custom = feat && feat.scenes && feat.scenes[i];
+          return {
+            numberInSurah: a.numberInSurah,
+            ayah: a.text,
+            audio: a.audio,
+            img: custom ? custom.img : SCENE_GALLERY[(surah.id + i) % SCENE_GALLERY.length],
+            text: custom
+              ? custom.text
+              : `الآية ${a.numberInSurah} من سورة ${surah.name} · تذكّر معناها الجميل: ${surah.theme}.`
+          };
+        });
+      }
+      if (feat && feat.scenes && feat.scenes.length) {
+        return feat.scenes.map((sc, i) => ({
+          numberInSurah: i + 1,
+          ayah: sc.ayah,
+          audio: null,
+          img: sc.img,
+          text: sc.text
+        }));
+      }
+      return [{
+        numberInSurah: 1,
+        ayah: `سُورَةُ ${surah.name}`,
+        audio: null,
+        img: surah.img,
+        text: `تضم هذه السورة ${surah.verses} آيات مباركة تعلّمنا: ${surah.theme}. عند توفر الاتصال ستظهر جميع آياتها تلقائياً.`
+      }];
+    }
+
+    // Views
+    function switchView(viewName) {
+      ["path", "progress", "parents"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = `nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active ? "bg-teal-700 text-white shadow-sm" : "text-teal-900 hover:bg-white/70"
+        }`;
+      });
+      if (viewName === "progress") renderProgressView();
+      if (viewName === "parents") renderParentsView();
+    }
+
+    // Surah Grid
+    function renderSurahGrid() {
+      const grid = document.getElementById("surahGrid");
+      const empty = document.getElementById("emptySearchState");
+      const q = searchQuery.trim();
+
+      const filtered = SURAHS.filter(s => {
+        const matchLevel =
+          currentFilter === "all" ? true :
+          currentFilter === "done" ? state.completed.includes(s.id) :
+          s.level === Number(currentFilter);
+        const matchSearch = !q || s.name.includes(q) || s.theme.includes(q) || s.juz.includes(q);
+        return matchLevel && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(s => {
+        const done = state.completed.includes(s.id);
+        const orderIdx = SURAHS.findIndex(x => x.id === s.id) + 1;
+        const lvColor = s.level === 1 ? "bg-emerald-100 text-emerald-800" : s.level === 2 ? "bg-teal-100 text-teal-800" : "bg-amber-100 text-amber-800";
+        const badgeText = done ? "✓ مكتملة" : (s.juz === "أساسية" ? "سورة أساسية" : `جزء ${s.juz}`);
+        return `
+          <button data-surah-id="${s.id}" class="surah-card text-right bg-white rounded-3xl overflow-hidden border ${done ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-200/80"} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col">
+            <div class="relative h-28 w-full overflow-hidden">
+              <img src="${s.img}" alt="سورة ${s.name}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent"></div>
+              <div class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 text-teal-900 font-extrabold text-xs flex items-center justify-center shadow">${orderIdx}</div>
+              <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${done ? "bg-amber-400 text-slate-950" : "bg-white/90 text-slate-800"}">${badgeText}</div>
+              <div class="absolute bottom-2.5 right-3 text-white font-extrabold text-xl">سورة ${s.name}</div>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5 w-full">
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.theme}</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lvColor}">${LEVEL_META[s.level].short}</span>
+                <span class="text-xs font-bold text-slate-500">${s.verses} آيات · فيديو</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".surah-card").forEach(card => {
+        card.addEventListener("click", () => openLesson(Number(card.dataset.surahId)));
+      });
+    }
+
+    function updateHeaderAndHero() {
+      document.getElementById("headerStars").textContent = state.stars;
+      document.getElementById("heroCompletedCount").textContent = state.completed.length;
+      const last = SURAHS.find(s => s.id === state.lastSurahId) || SURAHS[0];
+      document.getElementById("continueBtnLabel").textContent =
+        state.completed.length === 0 ? `ابدأ من سورة ${last.name}` : `أكمل سورة ${last.name}`;
+
+      document.getElementById("muteIcon").setAttribute("data-lucide", state.sfxMuted ? "volume-x" : "volume-2");
+      refreshIcons();
+    }
+
+    function renderProgressView() {
+      document.getElementById("progStars").textContent = state.stars;
+      document.getElementById("progCompleted").textContent = state.completed.length;
+      const pct = Math.round((state.completed.length / SURAHS.length) * 100);
+      document.getElementById("progPercentLabel").textContent = `${pct}%`;
+      document.getElementById("progBarTotal").style.width = `${pct}%`;
+
+      document.getElementById("levelProgressCards").innerHTML = [1, 2, 3].map(lv => {
+        const list = SURAHS.filter(s => s.level === lv);
+        const done = list.filter(s => state.completed.includes(s.id)).length;
+        const lp = Math.round((done / list.length) * 100);
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="font-extrabold text-teal-950">${LEVEL_META[lv].label}</div>
+            <p class="text-xs text-slate-500">${LEVEL_META[lv].desc}</p>
+            <div class="flex justify-between text-xs font-bold">
+              <span>${done} من ${list.length}</span>
+              <span>${lp}%</span>
+            </div>
+            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600 rounded-full transition-all" style="width:${lp}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const badges = [
+        { icon: "🌱", title: "البداية المباركة", desc: "إتمام أول سورة", unlocked: state.completed.length >= 1 },
+        { icon: "⭐", title: "نجم التعلّم", desc: "جمع 25 نجمة", unlocked: state.stars >= 25 },
+        { icon: "🌿", title: "بطل قصار السور", desc: "إتمام 10 سور", unlocked: state.completed.length >= 10 },
+        { icon: "👑", title: "رحلة سورة الملك", desc: "إتمام سورة الملك", unlocked: state.completed.includes(67) }
+      ];
+      document.getElementById("badgesGrid").innerHTML = badges.map(b => `
+        <div class="rounded-2xl p-4 text-center border ${b.unlocked ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200 opacity-60"}">
+          <div class="text-3xl mb-1">${b.icon}</div>
+          <div class="font-extrabold text-sm text-slate-900">${b.title}</div>
+          <div class="text-xs text-slate-500 mt-0.5">${b.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderParentsView() {
+      document.querySelectorAll(".limit-btn").forEach(btn => {
+        const active = Number(btn.dataset.limit) === state.dailyLimitMin;
+        btn.className = `limit-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${
+          active ? "bg-teal-700 text-white border-teal-700" : "bg-white text-slate-700 border-slate-200 hover:bg-teal-50"
+        }`;
+      });
+      document.getElementById("parentPauseSelect").value = String(state.muallimPauseSec);
+      document.getElementById("parentRepeatSelect").value = String(state.repeatCount);
+    }
+
+    // Lesson Modal
+    async function openLesson(surahId) {
+      const surah = SURAHS.find(s => s.id === surahId);
+      if (!surah) return;
+      stopVideoPlayback();
+      stopAudioAll();
+
+      activeSurah = surah;
+      state.lastSurahId = surahId;
+      saveState();
+      updateHeaderAndHero();
+
+      activeSceneIdx = 0;
+      document.getElementById("modalLevelBadge").textContent = LEVEL_META[surah.level].label;
+      document.getElementById("modalMeta").textContent = `${surah.juz === "أساسية" ? "سورة أساسية" : "جزء " + surah.juz} · ${surah.verses} آيات`;
+      document.getElementById("modalTitle").textContent = `سورة ${surah.name}`;
+      document.getElementById("storyDeed").textContent = getSurahMetaContent(surah).deed;
+
+      updateCompleteBtn();
+      renderQuiz();
+
+      // Sync audio controls
+      document.getElementById("muallimToggle").checked = state.muallimEnabled;
+      document.getElementById("repeatSelect").value = String(state.repeatCount);
+      document.getElementById("pauseSelect").value = String(state.muallimPauseSec);
+
+      // Immediately show rich featured scenes while fetching complete audio/ayahs
+      sceneList = buildFullScenes(surah, audioCache[surah.id] || null);
+      loadedAyahs = audioCache[surah.id] || [];
+      document.getElementById("lessonModal").classList.remove("hidden");
+      switchLessonTab("story");
+      renderStoryScene();
+      refreshIcons();
+
+      // Fetch ALL ayahs & audio for this surah in background so every ayah has its own video scene!
+      if (!audioCache[surah.id]) {
+        const hint = document.getElementById("storyLoadingHint");
+        hint.classList.remove("hidden");
+        await loadSurahAudioData(surah);
+        hint.classList.add("hidden");
+        if (activeSurah && activeSurah.id === surah.id) {
+          sceneList = buildFullScenes(surah, loadedAyahs);
+          if (activeSceneIdx >= sceneList.length) activeSceneIdx = 0;
+          renderStoryScene();
+        }
+      }
+    }
+
+    function closeLesson() {
+      stopVideoPlayback();
+      stopAudioAll();
+      stopParticleLoop();
+      document.getElementById("lessonModal").classList.add("hidden");
+    }
+
+    function switchLessonTab(tab) {
+      activeTab = tab;
+      if (tab !== "story") stopVideoPlayback();
+      if (tab === "story") startParticleLoop(); else stopParticleLoop();
+
+      ["story", "audio", "quiz"].forEach(t => {
+        document.getElementById(`ltab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".lesson-tab").forEach(btn => {
+        const active = btn.dataset.ltab === tab;
+        btn.className = `lesson-tab py-2 px-1.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 ${
+          active ? "bg-amber-500 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-teal-50"
+        }`;
+      });
+      if (tab === "audio" && activeSurah) {
+        renderAyahList();
+      }
+      refreshIcons();
+    }
+
+    // Render current video scene (every ayah gets its own cinematic shot!)
+    function renderStoryScene() {
+      if (!sceneList.length) return;
+      const scene = sceneList[activeSceneIdx];
+      const img = document.getElementById("storyImg");
+
+      // Re-trigger smooth camera motion animation on every ayah change
+      const camClass = CAM_MODES[activeSceneIdx % CAM_MODES.length];
+      img.className = "w-full h-full object-cover";
+      void img.offsetWidth;
+      img.src = scene.img;
+      img.className = `w-full h-full object-cover ${camClass} ${isVideoPlaying ? "" : "cam-paused"}`;
+
+      // Re-trigger caption entrance animation
+      const cap = document.getElementById("captionBox");
+      cap.classList.remove("caption-enter");
+      void cap.offsetWidth;
+      cap.classList.add("caption-enter");
+
+      document.getElementById("sceneStepLabel").textContent = `آية ${activeSceneIdx + 1} من ${sceneList.length}`;
+      document.getElementById("sceneAyah").textContent = quoteAyah(scene.ayah);
+      document.getElementById("sceneText").textContent = scene.text;
+
+      // Timeline percentage
+      const basePct = sceneList.length > 0 ? ((activeSceneIdx + 1) / sceneList.length) * 100 : 0;
+      document.getElementById("videoProgressFill").style.width = `${basePct}%`;
+
+      // Clickable ayah number pills (all ayahs visible/scrollable!)
+      document.getElementById("sceneDots").innerHTML = sceneList.map((sc, i) => `
+        <button data-sidx="${i}" class="scene-dot h-7 min-w-[28px] px-1.5 rounded-full text-xs font-extrabold transition ${
+          i === activeSceneIdx
+            ? "bg-teal-700 text-white shadow-sm scale-105"
+            : "bg-slate-100 text-slate-600 hover:bg-amber-100"
+        }">${sc.numberInSurah}</button>
+      `).join("");
+
+      document.querySelectorAll(".scene-dot").forEach(d => {
+        d.addEventListener("click", () => {
+          activeSceneIdx = Number(d.dataset.sidx);
+          renderStoryScene();
+          if (isVideoPlaying) startCurrentScenePlayback();
+        });
+      });
+
+      refreshIcons();
+    }
+
+    // Video Auto-Play Controller (syncs with Sheikh Al-Husary audio when available, or smooth timer!)
+    function updateVideoBtnUI() {
+      const icon = document.getElementById("videoPlayIcon");
+      const text = document.getElementById("videoPlayText");
+      const status = document.getElementById("sceneStatusText");
+      const dot = document.getElementById("liveVideoDot");
+      const img = document.getElementById("storyImg");
+
+      icon.setAttribute("data-lucide", isVideoPlaying ? "pause" : "play");
+      text.textContent = isVideoPlaying ? "إيقاف" : "تشغيل الفيديو";
+      dot.classList.toggle("animate-pulse", isVideoPlaying);
+      img.classList.toggle("cam-paused", !isVideoPlaying);
+      status.textContent = isVideoPlaying
+        ? `جاري عرض الآية ${activeSceneIdx + 1} من ${sceneList.length}...`
+        : "اضغط «تشغيل الفيديو» لمشاهدة السورة كاملة";
+      refreshIcons();
+    }
+
+    function stopVideoPlayback() {
+      isVideoPlaying = false;
+      clearTimeout(videoSlideTimer);
+      clearInterval(videoProgressTimer);
+      const audio = document.getElementById("quranAudio");
+      if (activeTab === "story") {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      updateVideoBtnUI();
+    }
+
+    function advanceVideoOrFinish() {
+      if (!isVideoPlaying) return;
+      if (activeSceneIdx + 1 < sceneList.length) {
+        activeSceneIdx++;
+        renderStoryScene();
+        startCurrentScenePlayback();
+      } else {
+        stopVideoPlayback();
+        showToast("أحسنت! شاهدت السورة كاملة آية بآية 🌟");
+        playChime("win");
+      }
+    }
+
+    function startCurrentScenePlayback() {
+      clearTimeout(videoSlideTimer);
+      clearInterval(videoProgressTimer);
+      const scene = sceneList[activeSceneIdx];
+      if (!scene) return;
+
+      const useVoice = document.getElementById("videoVoiceSync").checked;
+      updateVideoBtnUI();
+
+      // If voice sync enabled and we have authentic Al-Husary audio URL for this ayah
+      if (useVoice && scene.audio) {
+        const audio = document.getElementById("quranAudio");
+        audio.src = scene.audio;
+        audio.play().then(() => {
+          // Audio 'ended' listener handles advancing to the next ayah scene!
+        }).catch(() => {
+          startSilentSlideTimer();
+        });
+      } else {
+        startSilentSlideTimer();
+      }
+    }
+
+    function startSilentSlideTimer() {
+      const durationMs = 6500;
+      const start = Date.now();
+      const fill = document.getElementById("videoProgressFill");
+      const baseStart = (activeSceneIdx / sceneList.length) * 100;
+      const stepWidth = (1 / sceneList.length) * 100;
+
+      videoProgressTimer = setInterval(() => {
+        if (!isVideoPlaying) return;
+        const frac = Math.min(1, (Date.now() - start) / durationMs);
+        fill.style.width = `${baseStart + frac * stepWidth}%`;
+      }, 100);
+
+      videoSlideTimer = setTimeout(() => {
+        clearInterval(videoProgressTimer);
+        advanceVideoOrFinish();
+      }, durationMs);
+    }
+
+    // Authentic Ayah-by-Ayah Audio Loading from AlQuran Cloud (Sheikh Al-Husary)
+    async function loadSurahAudioData(surah) {
+      const loader = document.getElementById("ayahLoading");
+      const errBox = document.getElementById("audioErrorBox");
+      errBox.classList.add("hidden");
+
+      if (audioCache[surah.id]) {
+        loadedAyahs = audioCache[surah.id];
+        currentAyahIdx = 0;
+        renderAyahList();
+        return;
+      }
+
+      loader.classList.remove("hidden");
+      document.getElementById("audioStatusLabel").textContent = "جاري الاتصال بخادم التلاوة...";
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surah.id}/ar.husary`);
+        if (!res.ok) throw new Error("network");
+        const json = await res.json();
+        if (!json?.data?.ayahs?.length) throw new Error("empty");
+        loadedAyahs = json.data.ayahs.map(a => ({
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          audio: a.audio
+        }));
+        audioCache[surah.id] = loadedAyahs;
+        currentAyahIdx = 0;
+        document.getElementById("audioStatusLabel").textContent = `جاهز للتشغيل · ${loadedAyahs.length} آيات بصوت الشيخ الحصري`;
+      } catch (_) {
+        const feat = FEATURED[surah.id];
+        loadedAyahs = feat ? feat.scenes.map((sc, i) => ({ numberInSurah: i + 1, text: sc.ayah, audio: null })) : [];
+        errBox.innerHTML = "تعذّر الوصول حالياً إلى خادم الصوت المباشر (AlQuran Cloud). يمكنك مشاهدة القصة المصوّرة وقراءة الآيات، وعند توفر الاتصال ستعمل التلاوة تلقائياً بصوت الشيخ الحصري.";
+        errBox.classList.remove("hidden");
+        document.getElementById("audioStatusLabel").textContent = "وضع القراءة فقط (تعذّر بث الصوت حالياً)";
+      } finally {
+        loader.classList.add("hidden");
+        renderAyahList();
+      }
+    }
+
+    function renderAyahList() {
+      const list = document.getElementById("ayahList");
+      if (!loadedAyahs.length) {
+        list.innerHTML = `<div class="text-center py-6 text-slate-500 text-sm">لا توجد آيات محمّلة حالياً.</div>`;
+        return;
+      }
+      list.innerHTML = loadedAyahs.map((a, idx) => `
+        <button data-aidx="${idx}" class="ayah-row w-full text-right p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${idx === currentAyahIdx ? "ayah-active" : "bg-white border-slate-200 hover:bg-amber-50/50"}">
+          <div class="font-quran text-xl sm:text-2xl text-slate-900 leading-loose flex-1">${quoteAyah(a.text)}</div>
+          <span class="w-8 h-8 rounded-full bg-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-1">${a.numberInSurah}</span>
+        </button>
+      `).join("");
+      list.querySelectorAll(".ayah-row").forEach(row => {
+        row.addEventListener("click", () => {
+          currentAyahIdx = Number(row.dataset.aidx);
+          repeatDone = 0;
+          playCurrentAyah();
+        });
+      });
+    }
+
+    function stopAudioAll() {
+      clearInterval(pauseTimer);
+      pauseTimer = null;
+      document.getElementById("repeatBanner").classList.add("hidden");
+      const audio = document.getElementById("quranAudio");
+      audio.pause();
+      audio.currentTime = 0;
+      isAudioPlaying = false;
+      updatePlayBtnUI();
+    }
+
+    function updatePlayBtnUI() {
+      document.getElementById("playAudioIcon").setAttribute("data-lucide", isAudioPlaying ? "pause" : "play");
+      document.getElementById("playAudioText").textContent = isAudioPlaying ? "إيقاف مؤقت" : "تشغيل الآية";
+      refreshIcons();
+    }
+
+    function playCurrentAyah() {
+      clearInterval(pauseTimer);
+      document.getElementById("repeatBanner").classList.add("hidden");
+      const item = loadedAyahs[currentAyahIdx];
+      if (!item) return;
+      renderAyahList();
+
+      if (!item.audio) {
+        showToast("الصوت المباشر غير متاح حالياً لهذه الآية");
+        return;
+      }
+      const audio = document.getElementById("quranAudio");
+      audio.src = item.audio;
+      audio.play().then(() => {
+        isAudioPlaying = true;
+        updatePlayBtnUI();
+      }).catch(() => {
+        isAudioPlaying = false;
+        updatePlayBtnUI();
+        showToast("اضغط تشغيل مجدداً أو تحقّق من الاتصال بالإنترنت");
+      });
+    }
+
+    // Shared Audio Ended Listener (works for BOTH Story Video auto-sync AND Audio Muallim mode!)
+    document.getElementById("quranAudio").addEventListener("ended", () => {
+      if (activeTab === "story" && isVideoPlaying) {
+        advanceVideoOrFinish();
+        return;
+      }
+      isAudioPlaying = false;
+      updatePlayBtnUI();
+      const targetRepeat = Number(document.getElementById("repeatSelect").value || 1);
+      const useMuallim = document.getElementById("muallimToggle").checked;
+      const pauseSec = Number(document.getElementById("pauseSelect").value || 0);
+
+      const proceedNext = () => {
+        if (repeatDone + 1 < targetRepeat) {
+          repeatDone++;
+          playCurrentAyah();
+        } else {
+          repeatDone = 0;
+          if (currentAyahIdx + 1 < loadedAyahs.length) {
+            currentAyahIdx++;
+            playCurrentAyah();
+          } else {
+            showToast("أحسنت! انتهيت من الاستماع للسورة كاملة 🌟");
+            playChime("win");
+          }
+        }
+      };
+
+      if (useMuallim && pauseSec > 0) {
+        let left = pauseSec;
+        const banner = document.getElementById("repeatBanner");
+        const cd = document.getElementById("pauseCountdown");
+        cd.textContent = left;
+        banner.classList.remove("hidden");
+        pauseTimer = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(pauseTimer);
+            banner.classList.add("hidden");
+            proceedNext();
+          } else {
+            cd.textContent = left;
+          }
+        }, 1000);
+      } else {
+        proceedNext();
+      }
+    });
+
+    // Quiz
+    function renderQuiz() {
+      const q = getSurahMetaContent(activeSurah).quiz;
+      document.getElementById("quizQuestion").textContent = q.q;
+      const fb = document.getElementById("quizFeedback");
+      fb.classList.add("hidden");
+
+      const opts = document.getElementById("quizOptions");
+      opts.innerHTML = q.options.map((opt, idx) => `
+        <button data-qidx="${idx}" class="quiz-opt w-full text-right px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 font-bold text-slate-800 transition">
+          ${opt}
+        </button>
+      `).join("");
+
+      opts.querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.dataset.qidx);
+          if (picked === q.answer) {
+            btn.className = "quiz-opt w-full text-right px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-900 transition";
+            fb.className = "rounded-2xl p-4 text-sm font-bold leading-relaxed bg-emerald-100 text-emerald-900 border border-emerald-300";
+            fb.textContent = q.explain;
+            fb.classList.remove("hidden");
+            playChime("win");
+            if (window.confetti) confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } });
+            if (!state.quizSolved[activeSurah.id]) {
+              state.quizSolved[activeSurah.id] = true;
+              state.stars += 5;
+              saveState();
+              updateHeaderAndHero();
+              showToast("إجابة صحيحة! ربحت 5 نجوم ⭐");
+            }
+          } else {
+            btn.className = "quiz-opt w-full text-right px-4 py-3 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-900 transition";
+            fb.className = "rounded-2xl p-4 text-sm font-bold leading-relaxed bg-amber-50 text-amber-900 border border-amber-200";
+            fb.textContent = "حاول مرة أخرى يا بطل! فكّر في معنى الآيات في القصة المصوّرة.";
+            fb.classList.remove("hidden");
+            playChime("try");
+          }
+        });
+      });
+    }
+
+    function updateCompleteBtn() {
+      const done = state.completed.includes(activeSurah.id);
+      const btn = document.getElementById("markCompleteBtn");
+      const lbl = document.getElementById("markCompleteLabel");
+      if (done) {
+        btn.className = "px-3.5 sm:px-5 py-2.5 rounded-2xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5";
+        lbl.textContent = "مكتملة بالفعل ✓";
+      } else {
+        btn.className = "px-3.5 sm:px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-sm";
+        lbl.textContent = "أتممت السورة (+10 ⭐)";
+      }
+    }
+
+    // Event Bindings
+    document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.nav)));
+    document.getElementById("brandBtn").addEventListener("click", () => switchView("path"));
+    document.getElementById("continueJourneyBtn").addEventListener("click", () => openLesson(state.lastSurahId || 1));
+
+    document.getElementById("muteToggleBtn").addEventListener("click", () => {
+      state.sfxMuted = !state.sfxMuted; saveState(); updateHeaderAndHero();
+      showToast(state.sfxMuted ? "تم كتم مؤثرات المكافآت" : "تم تشغيل مؤثرات المكافآت");
+    });
+
+    document.querySelectorAll(".level-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        currentFilter = pill.dataset.level;
+        document.querySelectorAll(".level-pill").forEach(p => {
+          const active = p.dataset.level === currentFilter;
+          p.className = `level-pill shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition ${
+            active ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-teal-50"
+          }`;
+        });
+        renderSurahGrid();
+      });
+    });
+
+    document.getElementById("surahSearch").addEventListener("input", e => {
+      searchQuery = e.target.value; renderSurahGrid();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeLesson);
+    document.getElementById("lessonModal").addEventListener("click", e => {
+      if (e.target.id === "lessonModal") closeLesson();
+    });
+    document.querySelectorAll(".lesson-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchLessonTab(btn.dataset.ltab));
+    });
+
+    // Video Story Controls
+    document.getElementById("toggleVideoPlayBtn").addEventListener("click", () => {
+      if (isVideoPlaying) {
+        stopVideoPlayback();
+      } else {
+        isVideoPlaying = true;
+        startCurrentScenePlayback();
+      }
+    });
+
+    document.getElementById("prevSceneBtn").addEventListener("click", () => {
+      if (!sceneList.length) return;
+      activeSceneIdx = (activeSceneIdx - 1 + sceneList.length) % sceneList.length;
+      renderStoryScene();
+      if (isVideoPlaying) startCurrentScenePlayback();
+    });
+
+    document.getElementById("nextSceneBtn").addEventListener("click", () => {
+      if (!sceneList.length) return;
+      activeSceneIdx = (activeSceneIdx + 1) % sceneList.length;
+      renderStoryScene();
+      if (isVideoPlaying) startCurrentScenePlayback();
+    });
+
+    // Audio Controls
+    document.getElementById("playAudioBtn").addEventListener("click", () => {
+      const audio = document.getElementById("quranAudio");
+      if (isAudioPlaying) stopAudioAll();
+      else if (audio.src && audio.currentTime > 0 && !audio.ended) {
+        audio.play().then(() => { isAudioPlaying = true; updatePlayBtnUI(); }).catch(() => {});
+      } else { repeatDone = 0; playCurrentAyah(); }
+    });
+    document.getElementById("prevAyahBtn").addEventListener("click", () => {
+      if (currentAyahIdx > 0) { currentAyahIdx--; repeatDone = 0; playCurrentAyah(); }
+    });
+    document.getElementById("nextAyahBtn").addEventListener("click", () => {
+      if (currentAyahIdx + 1 < loadedAyahs.length) { currentAyahIdx++; repeatDone = 0; playCurrentAyah(); }
+    });
+
+    document.getElementById("muallimToggle").addEventListener("change", e => { state.muallimEnabled = e.target.checked; saveState(); });
+    document.getElementById("repeatSelect").addEventListener("change", e => { state.repeatCount = Number(e.target.value); saveState(); });
+    document.getElementById("pauseSelect").addEventListener("change", e => { state.muallimPauseSec = Number(e.target.value); saveState(); });
+
+    document.getElementById("markCompleteBtn").addEventListener("click", () => {
+      if (!activeSurah) return;
+      if (!state.completed.includes(activeSurah.id)) {
+        state.completed.push(activeSurah.id);
+        state.stars += 10;
+        saveState(); updateHeaderAndHero(); updateCompleteBtn(); renderSurahGrid();
+        playChime("win");
+        if (window.confetti) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        showToast(`مبروك! أتممت سورة ${activeSurah.name} وربحت 10 نجوم 🌟`);
+      } else showToast("أنت بالفعل أنهيت هذه السورة يا بطل!");
+    });
+
+    document.getElementById("goNextSurahBtn").addEventListener("click", () => {
+      const idx = SURAHS.findIndex(s => s.id === activeSurah.id);
+      openLesson(SURAHS[(idx + 1) % SURAHS.length].id);
+    });
+
+    document.querySelectorAll(".limit-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.dailyLimitMin = Number(btn.dataset.limit); saveState(); renderParentsView();
+        showToast(`تم ضبط الحد اليومي على ${state.dailyLimitMin} دقيقة`);
+      });
+    });
+    document.getElementById("parentPauseSelect").addEventListener("change", e => {
+      state.muallimPauseSec = Number(e.target.value); saveState(); showToast("تم حفظ مهلة الترديد الافتراضية");
+    });
+    document.getElementById("parentRepeatSelect").addEventListener("change", e => {
+      state.repeatCount = Number(e.target.value); saveState(); showToast("تم حفظ عدد التكرار الافتراضي");
+    });
+
+    document.getElementById("openResetModalBtn").addEventListener("click", () => document.getElementById("resetModal").classList.remove("hidden"));
+    document.getElementById("cancelResetBtn").addEventListener("click", () => document.getElementById("resetModal").classList.add("hidden"));
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      state = { ...defaultState }; saveState();
+      document.getElementById("resetModal").classList.add("hidden");
+      updateHeaderAndHero(); renderSurahGrid(); renderParentsView();
+      showToast("تمت إعادة تعيين التقدّم بنجاح");
+    });
+
+    // Init
+    updateHeaderAndHero();
+    renderSurahGrid();
+    refreshIcons();
+  </script>
+</body>
+</html>
