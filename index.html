@@ -321,14 +321,33 @@
                 <option value="5">5 ثوانٍ للترديد</option>
               </select>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-sm text-slate-700">تكرار كل آية تلقائياً</span>
               <select id="parentRepeatSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
-                <option value="1">مرة واحدة</option>
-                <option value="2">مرتان</option>
-                <option value="3">3 مرات</option>
+                <option value="1">1 — مرة واحدة</option>
+                <option value="2">2 — مرتان</option>
+                <option value="3">3 — 3 مرات</option>
+                <option value="4">4 — 4 مرات</option>
+                <option value="5">5 — 5 مرات</option>
               </select>
             </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm text-slate-700">تكرار السورة كاملة</span>
+              <select id="parentSurahRepeatSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                <option value="1">1 — مرة واحدة</option>
+                <option value="2">2 — مرتان</option>
+                <option value="3">3 — 3 مرات</option>
+                <option value="4">4 — 4 مرات</option>
+                <option value="5">5 — 5 مرات</option>
+              </select>
+            </div>
+            <label class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-teal-950">التشغيل التلقائي للسورة التالية</div>
+                <div class="text-[11px] text-slate-500">عند انتهاء السورة (وتكراراتها) ينتقل تلقائياً للتي تليها</div>
+              </div>
+              <input type="checkbox" id="parentAutoNextToggle" class="accent-teal-700 w-5 h-5 shrink-0 cursor-pointer" />
+            </label>
           </div>
         </div>
 
@@ -521,6 +540,8 @@
                   <option value="1">1×</option>
                   <option value="2">2×</option>
                   <option value="3">3×</option>
+                  <option value="4">4×</option>
+                  <option value="5">5×</option>
                 </select>
                 <span class="text-slate-500">الوقفة:</span>
                 <select id="pauseSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
@@ -983,6 +1004,8 @@
       muallimEnabled: true,
       muallimPauseSec: 3,
       repeatCount: 1,
+      surahRepeatCount: 1,
+      autoPlayNextSurah: false,
       sfxMuted: false,
       quizSolved: {}
     };
@@ -1007,6 +1030,9 @@
     let loadedAyahs = [];
     let currentAyahIdx = 0;
     let repeatDone = 0;
+    let surahRepeatDone = 0;
+    let videoAyahRepeatDone = 0;
+    let videoSurahRepeatDone = 0;
     let pauseTimer = null;
     let isAudioPlaying = false;
     let isVideoPlaying = false;
@@ -1307,10 +1333,14 @@
       });
       document.getElementById("parentPauseSelect").value = String(state.muallimPauseSec);
       document.getElementById("parentRepeatSelect").value = String(state.repeatCount);
+      document.getElementById("parentSurahRepeatSelect").value = String(state.surahRepeatCount || 1);
+      document.getElementById("parentAutoNextToggle").checked = Boolean(state.autoPlayNextSurah);
     }
 
-    // Lesson Modal
-    async function openLesson(surahId) {
+    // Lesson Modal (supports autoStart + target tab for auto-advancing to the next surah)
+    async function openLesson(surahId, opts = {}) {
+      const targetTab = opts.tab || "story";
+      const autoStart = Boolean(opts.autoStart);
       const surah = SURAHS.find(s => s.id === surahId);
       if (!surah) return;
       stopVideoPlayback();
@@ -1322,6 +1352,11 @@
       updateHeaderAndHero();
 
       activeSceneIdx = 0;
+      currentAyahIdx = 0;
+      repeatDone = 0;
+      surahRepeatDone = 0;
+      videoAyahRepeatDone = 0;
+      videoSurahRepeatDone = 0;
       document.getElementById("modalLevelBadge").textContent = LEVEL_META[surah.level].label;
       document.getElementById("modalMeta").textContent = `${surah.juz === "أساسية" ? "سورة أساسية" : "جزء " + surah.juz} · ${surah.verses} آيات`;
       document.getElementById("modalTitle").textContent = `سورة ${surah.name}`;
@@ -1343,7 +1378,7 @@
       const modalBody = modalEl.querySelector(".overflow-y-auto");
       if (modalBody) modalBody.scrollTop = 0;
       modalEl.scrollTop = 0;
-      switchLessonTab("story");
+      switchLessonTab(targetTab);
       renderStoryScene();
       refreshIcons();
 
@@ -1357,6 +1392,16 @@
           sceneList = buildFullScenes(surah, loadedAyahs);
           if (activeSceneIdx >= sceneList.length) activeSceneIdx = 0;
           renderStoryScene();
+        }
+      }
+
+      // Auto-start playback when advancing automatically from the previous surah
+      if (autoStart && activeSurah && activeSurah.id === surah.id && !modalEl.classList.contains("hidden")) {
+        if (targetTab === "story") {
+          isVideoPlaying = true;
+          startCurrentScenePlayback();
+        } else if (targetTab === "audio") {
+          playCurrentAyah();
         }
       }
     }
@@ -1438,6 +1483,7 @@
       document.querySelectorAll(".scene-dot").forEach(d => {
         d.addEventListener("click", () => {
           activeSceneIdx = Number(d.dataset.sidx);
+          videoAyahRepeatDone = 0;
           renderStoryScene();
           if (isVideoPlaying) startCurrentScenePlayback();
         });
@@ -1446,7 +1492,7 @@
       refreshIcons();
     }
 
-    // Video Auto-Play Controller (syncs with Sheikh Al-Husary audio when available, or smooth timer!)
+    // Video Auto-Play Controller (syncs with Sheikh Al-Husary audio + ayah/surah repeat + auto-next surah!)
     function updateVideoBtnUI() {
       const icon = document.getElementById("videoPlayIcon");
       const text = document.getElementById("videoPlayText");
@@ -1458,9 +1504,16 @@
       text.textContent = isVideoPlaying ? "إيقاف" : "تشغيل الفيديو";
       dot.classList.toggle("animate-pulse", isVideoPlaying);
       img.classList.toggle("cam-paused", !isVideoPlaying);
-      status.textContent = isVideoPlaying
-        ? `جاري عرض الآية ${activeSceneIdx + 1} من ${sceneList.length}`
-        : "اضغط تشغيل لمشاهدة السورة";
+      if (isVideoPlaying) {
+        const ayahRep = Math.max(1, Number(state.repeatCount || 1));
+        const surahRep = Math.max(1, Number(state.surahRepeatCount || 1));
+        const parts = [`آية ${activeSceneIdx + 1}/${sceneList.length}`];
+        if (ayahRep > 1) parts.push(`تكرار ${videoAyahRepeatDone + 1}/${ayahRep}`);
+        if (surahRep > 1) parts.push(`السورة ${videoSurahRepeatDone + 1}/${surahRep}`);
+        status.textContent = parts.join(" · ");
+      } else {
+        status.textContent = "اضغط تشغيل لمشاهدة السورة";
+      }
       refreshIcons();
     }
 
@@ -1476,17 +1529,52 @@
       updateVideoBtnUI();
     }
 
+    function getNextSurahInCurriculum(currentId) {
+      const idx = SURAHS.findIndex(s => s.id === currentId);
+      if (idx === -1 || idx + 1 >= SURAHS.length) return null;
+      return SURAHS[idx + 1];
+    }
+
     function advanceVideoOrFinish() {
       if (!isVideoPlaying) return;
+      const targetAyahRepeat = Math.max(1, Number(state.repeatCount || 1));
+      const targetSurahRepeat = Math.max(1, Number(state.surahRepeatCount || 1));
+
+      if (videoAyahRepeatDone + 1 < targetAyahRepeat) {
+        videoAyahRepeatDone++;
+        startCurrentScenePlayback();
+        return;
+      }
+      videoAyahRepeatDone = 0;
+
       if (activeSceneIdx + 1 < sceneList.length) {
         activeSceneIdx++;
         renderStoryScene();
         startCurrentScenePlayback();
-      } else {
-        stopVideoPlayback();
-        showToast("أحسنت! شاهدت السورة كاملة آية بآية 🌟");
-        playChime("win");
+        return;
       }
+
+      if (videoSurahRepeatDone + 1 < targetSurahRepeat) {
+        videoSurahRepeatDone++;
+        activeSceneIdx = 0;
+        renderStoryScene();
+        showToast(`إعادة سورة ${activeSurah.name} (${videoSurahRepeatDone + 1} من ${targetSurahRepeat}) 🔁`);
+        startCurrentScenePlayback();
+        return;
+      }
+
+      if (state.autoPlayNextSurah && activeSurah) {
+        const nextSurah = getNextSurahInCurriculum(activeSurah.id);
+        if (nextSurah) {
+          showToast(`الانتقال تلقائياً إلى سورة ${nextSurah.name}...`);
+          openLesson(nextSurah.id, { tab: "story", autoStart: true });
+          return;
+        }
+      }
+
+      stopVideoPlayback();
+      showToast("أحسنت! شاهدت السورة كاملة آية بآية 🌟");
+      playChime("win");
     }
 
     function startCurrentScenePlayback() {
@@ -1626,9 +1714,15 @@
       }
       const audio = document.getElementById("quranAudio");
       audio.src = item.audio;
+      const surahRep = Math.max(1, Number(state.surahRepeatCount || 1));
+      const ayahRep = Math.max(1, Number(document.getElementById("repeatSelect").value || 1));
       audio.play().then(() => {
         isAudioPlaying = true;
         updatePlayBtnUI();
+        const statusParts = [`آية ${currentAyahIdx + 1}/${loadedAyahs.length}`];
+        if (ayahRep > 1) statusParts.push(`تكرار ${repeatDone + 1}/${ayahRep}`);
+        if (surahRep > 1) statusParts.push(`السورة ${surahRepeatDone + 1}/${surahRep}`);
+        document.getElementById("audioStatusLabel").textContent = `جاري التلاوة · ${statusParts.join(" · ")}`;
       }).catch(() => {
         isAudioPlaying = false;
         updatePlayBtnUI();
@@ -1644,7 +1738,8 @@
       }
       isAudioPlaying = false;
       updatePlayBtnUI();
-      const targetRepeat = Number(document.getElementById("repeatSelect").value || 1);
+      const targetRepeat = Math.max(1, Number(document.getElementById("repeatSelect").value || 1));
+      const targetSurahRepeat = Math.max(1, Number(state.surahRepeatCount || 1));
       const useMuallim = document.getElementById("muallimToggle").checked;
       const pauseSec = Number(document.getElementById("pauseSelect").value || 0);
 
@@ -1657,6 +1752,20 @@
           if (currentAyahIdx + 1 < loadedAyahs.length) {
             currentAyahIdx++;
             playCurrentAyah();
+          } else if (surahRepeatDone + 1 < targetSurahRepeat) {
+            surahRepeatDone++;
+            currentAyahIdx = 0;
+            showToast(`إعادة سورة ${activeSurah.name} (${surahRepeatDone + 1} من ${targetSurahRepeat}) 🔁`);
+            playCurrentAyah();
+          } else if (state.autoPlayNextSurah && activeSurah) {
+            const nextSurah = getNextSurahInCurriculum(activeSurah.id);
+            if (nextSurah) {
+              showToast(`الانتقال تلقائياً إلى سورة ${nextSurah.name}...`);
+              openLesson(nextSurah.id, { tab: "audio", autoStart: true });
+            } else {
+              showToast("أحسنت! أتممت جميع السور حتى سورة الملك 🌟");
+              playChime("win");
+            }
           } else {
             showToast("أحسنت! انتهيت من الاستماع للسورة كاملة 🌟");
             playChime("win");
@@ -1788,6 +1897,7 @@
     document.getElementById("prevSceneBtn").addEventListener("click", () => {
       if (!sceneList.length) return;
       activeSceneIdx = (activeSceneIdx - 1 + sceneList.length) % sceneList.length;
+      videoAyahRepeatDone = 0;
       renderStoryScene();
       if (isVideoPlaying) startCurrentScenePlayback();
     });
@@ -1795,6 +1905,7 @@
     document.getElementById("nextSceneBtn").addEventListener("click", () => {
       if (!sceneList.length) return;
       activeSceneIdx = (activeSceneIdx + 1) % sceneList.length;
+      videoAyahRepeatDone = 0;
       renderStoryScene();
       if (isVideoPlaying) startCurrentScenePlayback();
     });
@@ -1845,7 +1956,17 @@
       state.muallimPauseSec = Number(e.target.value); saveState(); showToast("تم حفظ مهلة الترديد الافتراضية");
     });
     document.getElementById("parentRepeatSelect").addEventListener("change", e => {
-      state.repeatCount = Number(e.target.value); saveState(); showToast("تم حفظ عدد التكرار الافتراضي");
+      state.repeatCount = Number(e.target.value); saveState();
+      document.getElementById("repeatSelect").value = String(state.repeatCount);
+      showToast(`تم ضبط تكرار كل آية على ${state.repeatCount} ${state.repeatCount === 1 ? "مرة" : "مرات"}`);
+    });
+    document.getElementById("parentSurahRepeatSelect").addEventListener("change", e => {
+      state.surahRepeatCount = Number(e.target.value); saveState();
+      showToast(`تم ضبط تكرار السورة كاملة على ${state.surahRepeatCount} ${state.surahRepeatCount === 1 ? "مرة" : "مرات"}`);
+    });
+    document.getElementById("parentAutoNextToggle").addEventListener("change", e => {
+      state.autoPlayNextSurah = e.target.checked; saveState();
+      showToast(state.autoPlayNextSurah ? "تم تفعيل الانتقال التلقائي للسورة التالية ✓" : "تم إيقاف الانتقال التلقائي");
     });
 
     document.getElementById("openResetModalBtn").addEventListener("click", () => document.getElementById("resetModal").classList.remove("hidden"));

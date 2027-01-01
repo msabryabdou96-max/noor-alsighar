@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-alsighar-v3';
+const CACHE_NAME = 'noor-alsighar-v4';
 const APP_SHELL = [
   './',
   './index.html',
