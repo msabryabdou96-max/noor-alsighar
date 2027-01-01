@@ -31,19 +31,19 @@
     /* Cinematic Video Camera Motions per Ayah */
     @keyframes camZoomIn {
       0% { transform: scale(1.0) translate(0, 0); }
-      100% { transform: scale(1.14) translate(-1%, -1.5%); }
+      100% { transform: scale(1.055) translate(0, -0.5%); }
     }
     @keyframes camZoomOut {
-      0% { transform: scale(1.15) translate(1%, -1%); }
+      0% { transform: scale(1.055) translate(0, -0.5%); }
       100% { transform: scale(1.0) translate(0, 0); }
     }
     @keyframes camPanRight {
-      0% { transform: scale(1.12) translate(-3%, 0); }
-      100% { transform: scale(1.12) translate(3%, -1%); }
+      0% { transform: scale(1.04) translate(-1.2%, 0); }
+      100% { transform: scale(1.04) translate(1.2%, -0.4%); }
     }
     @keyframes camPanLeft {
-      0% { transform: scale(1.12) translate(3%, 0); }
-      100% { transform: scale(1.12) translate(-3%, 1%); }
+      0% { transform: scale(1.04) translate(1.2%, 0); }
+      100% { transform: scale(1.04) translate(-1.2%, 0.4%); }
     }
     .cam-zoom-in  { animation: camZoomIn 9s ease-out forwards; }
     .cam-zoom-out { animation: camZoomOut 9s ease-out forwards; }
@@ -149,9 +149,9 @@
     <!-- VIEW: PATH (CURRICULUM) -->
     <section id="view-path" class="space-y-6">
       <!-- Hero Banner -->
-      <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-100">
-        <img src="garden.jpg" alt="حديقة نور الصغار" class="w-full h-56 sm:h-72 object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-l from-teal-950/90 via-teal-900/65 to-transparent flex items-center">
+      <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-100 min-h-[260px] sm:min-h-[288px] flex items-center">
+        <img src="garden.jpg" alt="حديقة نور الصغار" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="relative w-full bg-gradient-to-l from-teal-950/90 via-teal-900/70 to-teal-950/25 flex items-center">
           <div class="p-5 sm:p-10 max-w-xl text-white space-y-2.5 sm:space-y-3">
             <div class="inline-flex items-center gap-1.5 bg-amber-400/25 border border-amber-300/40 backdrop-blur px-3 py-1 rounded-full text-[11px] sm:text-sm font-bold text-amber-100">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
@@ -201,8 +201,8 @@
             <i data-lucide="film" class="w-5 h-5"></i>
           </div>
           <div>
-            <div class="text-[11px] text-slate-500 font-medium">العرض البصري</div>
-            <div class="font-extrabold text-emerald-950 text-xs sm:text-sm">مشهد لكل آية</div>
+            <div class="text-[11px] text-slate-500 font-medium">الصور المخصّصة</div>
+            <div class="font-extrabold text-emerald-950 text-xs sm:text-sm">105 صورة مطابقة</div>
           </div>
         </div>
         <div class="bg-white rounded-2xl p-3 border border-sky-100 shadow-sm flex items-center gap-2.5">
@@ -399,8 +399,13 @@
         <!-- SUB-TAB 1: CINEMATIC VIDEO STORYBOOK FOR EVERY AYAH -->
         <div id="ltab-story" class="space-y-3.5">
           <!-- Video Stage -->
-          <div id="videoStage" class="relative rounded-3xl overflow-hidden shadow-lg border-2 border-amber-200 bg-slate-950 aspect-[4/3] sm:aspect-[16/9]">
-            <img id="storyImg" src="" alt="مشهد توضيحي" class="w-full h-full object-cover cam-zoom-in" />
+          <div id="videoStage" class="relative rounded-3xl overflow-hidden shadow-lg border-2 border-amber-200 bg-slate-950 h-[370px] sm:h-[430px] flex flex-col">
+            <!-- Soft blurred ambient backdrop filling wide frames -->
+            <img id="storyImgBg" src="" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none" />
+            <!-- Main crisp illustration container (never crops 1:1 picture-book art) -->
+            <div class="relative flex-1 min-h-0 flex items-center justify-center pt-12 pb-2 px-2 sm:pt-14 sm:pb-2 sm:px-6 overflow-hidden">
+              <img id="storyImg" src="" alt="مشهد توضيحي" class="max-h-full max-w-full w-auto h-full object-contain rounded-2xl shadow-2xl cam-zoom-in" />
+            </div>
 
             <!-- Ambient glow sheen -->
             <div class="absolute inset-0 film-glow pointer-events-none"></div>
@@ -430,11 +435,11 @@
               </div>
             </div>
 
-            <!-- Bottom Cinematic Caption Card (ultra-legible on mobile) -->
-            <div class="absolute inset-x-0 bottom-0 p-2.5 sm:p-4 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent">
-              <div id="captionBox" class="bg-slate-950/65 backdrop-blur-md rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 border border-amber-300/25 shadow-lg space-y-1">
-                <div id="sceneAyah" class="font-quran text-lg sm:text-2xl text-amber-300 leading-relaxed text-center"></div>
-                <p id="sceneText" class="text-xs sm:text-base font-medium text-white/95 leading-relaxed text-center"></p>
+            <!-- Bottom Cinematic Caption Card (sits cleanly beneath the artwork — zero occlusion) -->
+            <div class="relative z-10 shrink-0 px-2.5 pb-3 pt-1 sm:px-4 sm:pb-3.5 bg-gradient-to-t from-slate-950/95 via-slate-950/85 to-slate-950/40">
+              <div id="captionBox" class="bg-slate-950/60 backdrop-blur-md rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 border border-amber-300/25 shadow-lg space-y-2">
+                <div id="sceneAyah" class="font-quran text-base sm:text-2xl text-amber-300 leading-[2.25] pb-1 text-center"></div>
+                <p id="sceneText" class="text-[11px] sm:text-sm font-medium text-white/95 leading-relaxed text-center"></p>
               </div>
             </div>
 
@@ -451,8 +456,8 @@
                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 الآية السابقة
               </button>
-              <div class="text-[11px] sm:text-xs font-bold text-slate-500 truncate text-center" id="sceneStatusText">
-                اضغط «تشغيل الفيديو» لمشاهدة السورة كاملة
+              <div class="text-[11px] sm:text-xs font-bold text-slate-500 text-center" id="sceneStatusText">
+                اضغط تشغيل لمشاهدة السورة
               </div>
               <button id="nextSceneBtn" class="px-3 sm:px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1 transition shrink-0">
                 الآية التالية
@@ -589,15 +594,75 @@
   </div>
 
   <script>
-    // Generated Illustration Assets (5 cohesive Pixar-inspired 3D scenes)
-    const IMG_GARDEN = "garden.jpg";
-    const IMG_NIGHT  = "night.jpg";
-    const IMG_MEADOW = "meadow.jpg";
-    const IMG_DESERT = "desert.jpg";
-    const IMG_WINDOW = "window.jpg";
+    // 13 Root Bespoke Illustrations + 105 Exact Ayah-by-Ayah Illustrations (verses/SSS_AAA.jpg)
+    const IMG_GARDEN   = "garden.jpg";
+    const IMG_NIGHT    = "night.jpg";
+    const IMG_MEADOW   = "meadow.jpg";
+    const IMG_DESERT   = "desert.jpg";
+    const IMG_WINDOW   = "window.jpg";
+    const IMG_ELEPHANT = "elephant.jpg";
+    const IMG_PEN      = "pen.jpg";
+    const IMG_KAWTHAR  = "kawthar.jpg";
+    const IMG_SUNRISE  = "sunrise.jpg";
+    const IMG_STARS    = "stars.jpg";
+    const IMG_FIG      = "fig.jpg";
+    const IMG_TIME     = "time.jpg";
+    const IMG_HORSES   = "horses.jpg";
 
     const SCENE_GALLERY = [IMG_GARDEN, IMG_MEADOW, IMG_DESERT, IMG_WINDOW, IMG_NIGHT];
     const CAM_MODES = ["cam-zoom-in", "cam-pan-right", "cam-zoom-out", "cam-pan-left"];
+
+    // Exact mapping of all 105 downloaded ayah-by-ayah illustrations
+    const VERSE_IMAGES = {
+      1: { 1: "verses/001_001.jpg", 2: "verses/001_002.jpg", 3: "verses/001_003.jpg", 4: "verses/001_004.jpg", 5: "verses/001_005.jpg", 6: "verses/001_006.jpg", 7: "verses/001_007.jpg" },
+      78: { 6: "verses/078_006.jpg", 7: "verses/078_007.jpg", 8: "verses/078_008.jpg", 9: "verses/078_009.jpg", 10: "verses/078_010.jpg" },
+      99: { 1: "verses/099_001.jpg", 2: "verses/099_002.jpg", 3: "verses/099_003.jpg" },
+      100: { 1: "verses/100_001.jpg", 2: "verses/100_002.jpg", 3: "verses/100_003.jpg", 4: "verses/100_004.jpg", 5: "verses/100_005.jpg", 6: "verses/100_006.jpg", 7: "verses/100_007.jpg", 8: "verses/100_008.jpg", 9: "verses/100_009.jpg", 10: "verses/100_010.jpg", 11: "verses/100_011.jpg" },
+      101: { 1: "verses/101_001.jpg", 2: "verses/101_002.jpg", 3: "verses/101_003.jpg", 4: "verses/101_004.jpg", 5: "verses/101_005.jpg", 6: "verses/101_006.jpg", 7: "verses/101_007.jpg", 8: "verses/101_008.jpg", 9: "verses/101_009.jpg", 10: "verses/101_010.jpg", 11: "verses/101_011.jpg" },
+      102: { 1: "verses/102_001.jpg", 2: "verses/102_002.jpg", 3: "verses/102_003.jpg", 4: "verses/102_004.jpg", 5: "verses/102_005.jpg", 6: "verses/102_006.jpg", 7: "verses/102_007.jpg", 8: "verses/102_008.jpg" },
+      103: { 1: "verses/103_001.jpg", 2: "verses/103_002.jpg", 3: "verses/103_003.jpg" },
+      104: { 1: "verses/104_001.jpg", 2: "verses/104_002.jpg", 3: "verses/104_003.jpg", 4: "verses/104_004.jpg", 5: "verses/104_005.jpg", 6: "verses/104_006.jpg", 7: "verses/104_007.jpg", 8: "verses/104_008.jpg", 9: "verses/104_009.jpg" },
+      105: { 1: "verses/105_001.jpg", 2: "verses/105_002.jpg", 3: "verses/105_003.jpg", 4: "verses/105_004.jpg", 5: "verses/105_005.jpg" },
+      106: { 1: "verses/106_001.jpg", 2: "verses/106_002.jpg", 3: "verses/106_003.jpg", 4: "verses/106_004.jpg" },
+      107: { 1: "verses/107_001.jpg", 2: "verses/107_002.jpg", 3: "verses/107_003.jpg", 4: "verses/107_004.jpg", 5: "verses/107_005.jpg", 6: "verses/107_006.jpg", 7: "verses/107_007.jpg" },
+      108: { 1: "verses/108_001.jpg", 2: "verses/108_002.jpg", 3: "verses/108_003.jpg" },
+      109: { 1: "verses/109_001.jpg", 2: "verses/109_002.jpg", 3: "verses/109_003.jpg", 4: "verses/109_004.jpg", 5: "verses/109_005.jpg", 6: "verses/109_006.jpg" },
+      110: { 1: "verses/110_001.jpg", 2: "verses/110_002.jpg", 3: "verses/110_003.jpg" },
+      111: { 1: "verses/111_001.jpg", 2: "verses/111_002.jpg", 3: "verses/111_003.jpg", 4: "verses/111_004.jpg", 5: "verses/111_005.jpg" },
+      112: { 1: "verses/112_001.jpg", 2: "verses/112_002.jpg", 3: "verses/112_003.jpg", 4: "verses/112_004.jpg" },
+      113: { 1: "verses/113_001.jpg", 2: "verses/113_002.jpg", 3: "verses/113_003.jpg", 4: "verses/113_004.jpg", 5: "verses/113_005.jpg" },
+      114: { 1: "verses/114_001.jpg", 2: "verses/114_002.jpg", 3: "verses/114_003.jpg", 4: "verses/114_004.jpg", 5: "verses/114_005.jpg", 6: "verses/114_006.jpg" }
+    };
+
+    // Tailored child-friendly descriptions keyed by [surahId][ayahNumber]
+    const VERSE_NOTES = {
+      1: { 1: "نبدأ كل عمل جميل كالطعام والقراءة بذكر اسم الله الواسع الرحمة ليبارك لنا فيه.", 2: "نشكر الله الذي خلق السماء والأشجار والطيور والأنهار وكل شيء جميل حولنا.", 3: "الله رحيم جداً بجميع المخلوقات، فنتعلّم أن نكون رحماء بالناس والطيور الصغيرة.", 4: "الله وحده هو الملك العادل يوم القيامة الذي يزن الأعمال ويجازي أهل الخير.", 5: "نعبد الله وحده ونرفع أيدينا بالدعاء نطلب منه العون والقوة دائماً.", 6: "ندعو الله في كل صلاة أن يرشدنا إلى الطريق المستقيم، طريق الخير والصدق.", 7: "نسير في طريق الصالحين الذين أنعم الله عليهم بالهداية والرضا." },
+      78: { 6: "جعل الله الأرض ممهدة وجميلة نمشي عليها ونزرع ونلعب بأمان.", 7: "جعل الله الجبال العظيمة كالأوتاد تثبّت الأرض وتزيّن الطبيعة.", 8: "خلقنا الله أزواجاً وأسراً نتحابّ ونتعاون على الخير.", 9: "جعل الله النوم راحة جميلة لأجسامنا لنستيقظ بنشاط وابتسامة.", 10: "جعل الله الليل ساكناً هادئاً يغطّي الدنيا لنرتاح ونطمئن." },
+      99: { 1: "تذكّرنا الآية بقدرة الله العظيمة على الأرض يوم القيامة.", 2: "الأرض تحفظ أسرارها وخيراتها وتُظهر كل شيء بأمر الله.", 3: "يسأل الإنسان في دهشة عن هذه الأحداث العظيمة فيتعلّم قدرة الله.", 4: "يومئذ تتحدث الأرض بما عمل الناس عليها من خير أو غيره.", 5: "كل ذلك يحدث بأمر الله وحكمته وقدرته.", 6: "يأتي الناس ليروا نتيجة أعمالهم بعدل الله ورحمته.", 7: "كل عمل خير ولو كان صغيراً جداً يراه الله ويكافئنا عليه!", 8: "لذلك نبتعد حتى عن الخطأ الصغير ونكثر من الخير دائماً." },
+      100: { 1: "يقسم الله بالخيول القوية السريعة وهي تجري بنشاط.", 2: "حين تضرب حوافر الخيل الحجارة بقوة يظهر الشرر بقدرة الله.", 3: "تعدو الخيول في وقت الصباح الباكر بنشاط وهمّة.", 4: "تُثير الخيول الغبار خلفها في مشهد يظهر قوتها وعظمة خالقها.", 5: "تمضي الخيول معاً بنظام وقوة تذكّرنا بنعم الله الكثيرة.", 6: "لا نكون غير راضين عند النعمة، بل نشكر الله على ما أعطانا دائماً.", 7: "يعرف الإنسان في قلبه نعم الله، فليعترف بها ويشكره.", 8: "نحبّ الخير والعطاء ولا نجعل التعلق بالمال يمنعنا من المساعدة.", 9: "تذكّرنا الآية بيوم البعث والحساب، فنعمل الخير في دنيانا.", 10: "تُظهر يوم القيامة النوايا الطيبة في القلوب أمام الله العليم.", 11: "الله خبير بكل شيء نفعله ونقوله وننويه في قلوبنا دائماً." },
+      101: { 1: "القارعة اسم من أسماء يوم القيامة، تدعونا للاستعداد بالخير.", 2: "توقظنا الآية للتفكّر في عظمة ذلك اليوم العظيم.", 3: "نتعلّم من شرح الكبار أن يوم القيامة يوم عدل وحساب.", 4: "من عجائب ذلك اليوم أن الأمور تتغيّر بقدرة الله العظيمة (شُبّه التناثر بالفراش).", 5: "تُظهر الآية قدرة الله العظيمة على تبديل حال الجبال الصلبة كالصوف الخفيف.", 6: "من تكثر أعماله الصالحة وتثقل ميزانه بالخير يفوز ويسعد.", 7: "أهل الخير يفوزون بعيشة راضية وسعادة عظيمة برحمة الله.", 8: "ومن تقلّ أعماله الطيبة يخفّ ميزانه فيحتاج أن يجتهد في الخير اليوم.", 9: "تحذّر الآية من عاقبة التفريط في الإيمان والعمل الصالح.", 10: "نسأل الله أن يهدينا للخير ويجنّبنا كل ما لا يرضيه.", 11: "نحرص على الطاعة والصدق والإحسان لنفوز برضا الله والجنة." },
+      102: { 1: "التنافس في كثرة الألعاب والأشياء قد يُلهينا عن ذكر الله وفعل الخير.", 2: "تذكّرنا الآية بأن الدنيا قصيرة وأن الأهم هو العمل الصالح.", 3: "سيعرف الإنسان حقيقة ما هو الأهم والأبقى في حياته.", 4: "تكرّر الآية التنبيه لنتعلّم ونستعد بالخير دائماً.", 5: "العلم الحقيقي يدعونا أن نختار الطريق الصحيح ونشكر الله.", 6: "تحذّرنا الآية من الغفلة وتذكّرنا بحساب يوم القيامة.", 7: "يوم القيامة تظهر الحقائق واضحة لكل إنسان.", 8: "كل نعمة طعام وماء وأمان أنعم الله بها علينا تستحق الشكر والحمد." },
+      103: { 1: "يقسم الله بالزمن والوقت (العصر) ليعلّمنا أن كل دقيقة كنز ثمين.", 2: "من يضيّع وقته فيما لا ينفع يخسر فرصاً جميلة للتعلّم والخير.", 3: "الرابحون هم الذين يؤمنون ويعملون الصالحات وينصحون بعضهم بالحق والصبر." },
+      104: { 1: "لا نسخر من الآخرين ولا نؤذيهم بالكلام أو الإشارة، بل نكون لطفاء.", 2: "من يجمع المال فقط ويبخل به يظن أن ماله هو الأهم في الحياة.", 3: "لا يبقى المال للأبد، بل الذي يبقى هو العمل الصالح الطيب.", 4: "تحذّر السورة من عاقبة البخل والسخرية من الناس.", 5: "توقظنا الآية لنتأمّل ونتعلّم معنى العدل والجزاء عند الله.", 6: "تعظّم الآية التحذير من عاقبة الأذى والتكبّر وتدعونا للتوبة والخير.", 7: "الله عالم بما في القلوب من نوايا طيبة أو سيئة.", 8: "نتعلّم أن نبتعد عن كل عمل سيئ ونطلب العافية والهداية من الله.", 9: "تذكّرنا الآيات بأهمية لطف اللسان والأمانة والرضا برزق الله." },
+      105: { 1: "جاء جيش الفيل يريد هدم الكعبة، فحفظ الله بيته الحرام بقدرته.", 2: "أفشل الله خطتهم السيئة ولم يترك لهم سبيلاً إلى أذية البيت الحرام.", 3: "أرسل الله أسراباً كثيرة من الطيور (أبابيل) لحماية الكعبة المشرفة.", 4: "كانت الطيور تحمل حجارة صغيرة بأمر الله لتردّ المعتدين.", 5: "انتهى أمر الجيش بخسارة عظيمة وعاد بيت الله الحرام آمناً." },
+      106: { 1: "ذكّر الله أهل قريش بنعمته عليهم بالألفة والأمان في أسفارهم.", 2: "كانت رحلاتهم في الشتاء والصيف تجلب لهم الخير والطعام بأمان.", 3: "شكر الله يكون بعبادته وحده رب هذا البيت الحرام (الكعبة المشرفة).", 4: "الله هو الذي يطعمنا من جوع ويؤمّننا من خوف، فلنشكره دائماً." },
+      107: { 1: "تعلّمنا السورة الإيمان بيوم الحساب وأهمية الأعمال الصالحة.", 2: "لا نؤذي اليتيم ولا نستبعد أحداً، بل نحترمه ونلطف به.", 3: "نشجّع بعضنا دائماً على إطعام المحتاج ومشاركة الطعام الطيب.", 4: "تنبهنا السورة إلى أهمية الخشوع والانتباه في صلاتنا.", 5: "لا ننشغل باللعب عن وقت الصلاة، بل نحافظ عليها في وقتها.", 6: "نعمل الخير لنرضي الله وحده، لا لكي نتباهى أمام الناس.", 7: "نتشارك الأدوات البسيطة ونعير أصدقاءنا ما يحتاجون إليه بكل سرور." },
+      108: { 1: "الكوثر هو الخير الكثير والنهر المبارك الذي أعطاه الله لنبينا ﷺ.", 2: "نشكر الله على نعمه الكثيرة بالصلاة والعطاء والإحسان.", 3: "من يحب الله ويعمل الخير يبقى ذكره طيباً ومباركاً دائماً." },
+      109: { 1: "نتعلّم من السورة الوضوح والثبات على الحق مع أدب الحديث.", 2: "نحن لا نعبد إلا الله وحده لا شريك له.", 3: "المسلم ثابت على إيمانه بالله ولا يقلّد من يعبد غير الله.", 4: "تؤكد السورة ثبات النبي ﷺ على عبادة الله وحده.", 5: "تجدّد الآية التأكيد على التمييز الواضح بين عبادة الله وحده وغيرها.", 6: "نتمسّك بديننا الحق ونعامِل الآخرين بأدب واحترام." },
+      110: { 1: "عندما يأتي نصر الله وفرجه وتفتح أبواب الخير، نحمد الله ونشكره.", 2: "فرح الناس بدخول دين الله أفواجاً لأن الإسلام دين رحمة وهداية وسلام.", 3: "عند كل نجاح وفرح نسبّح الله ونحمده ونستغفره بتواضع." },
+      111: { 1: "من يفعل الشر والأذى يخسر جهده وتفشل خطته السيئة.", 2: "المال وحده لا ينفع الإنسان ولا يحميه إذا كان يعمل الشر ويؤذي الناس.", 3: "تحذّر الآية من عاقبة الأذى والتكبر على الحق يوم القيامة.", 4: "تذكّرنا الآية بأن من ينشر الأذى بين الناس يُجازى على فعله.", 5: "نتعلّم أن نبتعد عن الأذى والغيبة وأن نستخدم أيدينا ولساننا في الخير." },
+      112: { 1: "الله واحد أحد لا شريك له، وحده نعبده وندعوه.", 2: "كل المخلوقات تحتاج إلى الله وتدعوه، أما الله سبحانه فلا يحتاج إلى أحد.", 3: "الله عظيم وأزلي؛ ليس له والد ولا ولد، فنتأمل في عظمة خلقه سبحانه.", 4: "لا يوجد أي شيء في الكون يشبه الله أو يعادله في عظمته ورحمته." },
+      113: { 1: "نحتمي بالله رب الصباح الجميل الذي يبدّد ظلام الليل بنور الفجر.", 2: "الله يحفظنا برحمته من كل ما قد يؤذينا في يومنا.", 3: "عندما يحلّ الليل المظلم نشعر بالأمان لأن الله يرعانا ويحفظنا.", 4: "نحصّن أنفسنا بذكر الله الطيب لنحتمي من كل شر وأذى.", 5: "نحب الخير لأصدقائنا ونشاركهم بسعادة، وندعو الله أن يحفظ النعم من الحسد." },
+      114: { 1: "نستعيذ ونحتمي بالله الذي خلق الناس ويرعاهم في كل وقت ومكان.", 2: "الله هو الملك القوي الذي يدبّر شؤون الناس والكون كله.", 3: "الله وحده هو الإله الذي نعبده ونصلي له في كل حين.", 4: "نطلب من الله أن يبعد عنا كل وسواس أو فكرة سيئة تدعو للخطأ.", 5: "عندما نذكر الله باطمئنان وهدوء تبتعد الوساوس عن قلوبنا.", 6: "الله يحفظنا من كل أذى ظاهر أو خفي، فنشعر بالأمان ونحن نلعب ونتشارك." }
+    };
+
+    function getVerseImage(surahId, ayahNum) {
+      return (VERSE_IMAGES[surahId] && VERSE_IMAGES[surahId][ayahNum]) || null;
+    }
+
+    function getVerseImageCount(surahId) {
+      return VERSE_IMAGES[surahId] ? Object.keys(VERSE_IMAGES[surahId]).length : 0;
+    }
 
     // Quote helper — wraps every Quranic ayah in "..."
     function quoteAyah(text) {
@@ -605,159 +670,300 @@
       return `"${clean}"`;
     }
 
-    // Complete 49-unit Progressive Curriculum
+    // Complete 49-unit Progressive Curriculum with exact matching cover artwork
     const SURAHS = [
       // Level 1: 3-4 years (12 units)
-      { id: 1,   name: "الفاتحة",  verses: 7,  level: 1, juz: "أساسية", theme: "حمد الله وطلب الهداية", img: IMG_GARDEN },
-      { id: 114, name: "الناس",    verses: 6,  level: 1, juz: "عمّ",     theme: "الاستعاذة بالله ليحمينا من الشر", img: IMG_WINDOW },
-      { id: 113, name: "الفلق",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله رب الصباح يحفظنا دائماً", img: IMG_DESERT },
-      { id: 112, name: "الإخلاص",  verses: 4,  level: 1, juz: "عمّ",     theme: "الله واحد أحد لا يشبهه شيء", img: IMG_NIGHT },
-      { id: 111, name: "المسد",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله ينصر الحق على الأذى", img: IMG_WINDOW },
-      { id: 110, name: "النصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "نسبّح الله ونستغفره عند الفرح والنجاح", img: IMG_MEADOW },
-      { id: 109, name: "الكافرون", verses: 6,  level: 1, juz: "عمّ",     theme: "الثبات على عبادة الله وحده", img: IMG_GARDEN },
-      { id: 108, name: "الكوثر",   verses: 3,  level: 1, juz: "عمّ",     theme: "الله أعطانا الخير الكثير فنصلي ونشكر", img: IMG_MEADOW },
-      { id: 107, name: "الماعون",  verses: 7,  level: 1, juz: "عمّ",     theme: "مساعدة اليتيم والمحتاج وإتقان الصلاة", img: IMG_GARDEN },
-      { id: 106, name: "قريش",     verses: 4,  level: 1, juz: "عمّ",     theme: "نشكر الله على نعمة الطعام والأمان", img: IMG_DESERT },
-      { id: 105, name: "الفيل",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله يحمي بيته الحرام بقوته", img: IMG_DESERT },
-      { id: 103, name: "العصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "قيمة الوقت والإيمان والعمل الصالح", img: IMG_GARDEN },
+      { id: 1,   name: "الفاتحة",  verses: 7,  level: 1, juz: "أساسية", theme: "حمد الله وطلب الهداية", img: "verses/001_002.jpg" },
+      { id: 114, name: "الناس",    verses: 6,  level: 1, juz: "عمّ",     theme: "الاستعاذة بالله ليحمينا من الشر", img: "verses/114_006.jpg" },
+      { id: 113, name: "الفلق",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله رب الصباح يحفظنا دائماً", img: "verses/113_001.jpg" },
+      { id: 112, name: "الإخلاص",  verses: 4,  level: 1, juz: "عمّ",     theme: "الله واحد أحد لا يشبهه شيء", img: "verses/112_004.jpg" },
+      { id: 111, name: "المسد",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله ينصر الحق على الأذى", img: "verses/111_004.jpg" },
+      { id: 110, name: "النصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "نسبّح الله ونستغفره عند الفرح والنجاح", img: "verses/110_002.jpg" },
+      { id: 109, name: "الكافرون", verses: 6,  level: 1, juz: "عمّ",     theme: "الثبات على عبادة الله وحده", img: "verses/109_005.jpg" },
+      { id: 108, name: "الكوثر",   verses: 3,  level: 1, juz: "عمّ",     theme: "الله أعطانا الخير الكثير فنصلي ونشكر", img: "verses/108_001.jpg" },
+      { id: 107, name: "الماعون",  verses: 7,  level: 1, juz: "عمّ",     theme: "مساعدة اليتيم والمحتاج وإتقان الصلاة", img: "verses/107_003.jpg" },
+      { id: 106, name: "قريش",     verses: 4,  level: 1, juz: "عمّ",     theme: "نشكر الله على نعمة الطعام والأمان", img: "verses/106_003.jpg" },
+      { id: 105, name: "الفيل",    verses: 5,  level: 1, juz: "عمّ",     theme: "الله يحمي بيته الحرام بقوته", img: "verses/105_001.jpg" },
+      { id: 103, name: "العصر",    verses: 3,  level: 1, juz: "عمّ",     theme: "قيمة الوقت والإيمان والعمل الصالح", img: "verses/103_001.jpg" },
 
       // Level 2: 5-6 years (18 units)
-      { id: 104, name: "الهمزة",   verses: 9,  level: 2, juz: "عمّ", theme: "لطف اللسان وعدم السخرية من الآخرين", img: IMG_GARDEN },
-      { id: 102, name: "التكاثر",  verses: 8,  level: 2, juz: "عمّ", theme: "شكر النعم وعدم الانشغال عن الخير", img: IMG_MEADOW },
-      { id: 101, name: "القارعة",  verses: 11, level: 2, juz: "عمّ", theme: "الأعمال الصالحة تثقّل ميزان الخير", img: IMG_NIGHT },
-      { id: 100, name: "العاديات", verses: 11, level: 2, juz: "عمّ", theme: "التفكّر والامتنان لنعم الله", img: IMG_DESERT },
-      { id: 99,  name: "الزلزلة",  verses: 8,  level: 2, juz: "عمّ", theme: "كل خير صغير يراه الله ويجزي به", img: IMG_GARDEN },
-      { id: 98,  name: "البينة",   verses: 8,  level: 2, juz: "عمّ", theme: "الصدق في العبادة والعمل الطيب", img: IMG_WINDOW },
+      { id: 104, name: "الهمزة",   verses: 9,  level: 2, juz: "عمّ", theme: "لطف اللسان وعدم السخرية من الآخرين", img: "verses/104_009.jpg" },
+      { id: 102, name: "التكاثر",  verses: 8,  level: 2, juz: "عمّ", theme: "شكر النعم وعدم الانشغال عن الخير", img: "verses/102_008.jpg" },
+      { id: 101, name: "القارعة",  verses: 11, level: 2, juz: "عمّ", theme: "الأعمال الصالحة تثقّل ميزان الخير", img: "verses/101_004.jpg" },
+      { id: 100, name: "العاديات", verses: 11, level: 2, juz: "عمّ", theme: "التفكّر والامتنان لنعم الله", img: "verses/100_001.jpg" },
+      { id: 99,  name: "الزلزلة",  verses: 8,  level: 2, juz: "عمّ", theme: "كل خير صغير يراه الله ويجزي به", img: "verses/099_001.jpg" },
+      { id: 98,  name: "البينة",   verses: 8,  level: 2, juz: "عمّ", theme: "الصدق في العبادة والعمل الطيب", img: IMG_PEN },
       { id: 97,  name: "القدر",    verses: 5,  level: 2, juz: "عمّ", theme: "ليلة القدر المباركة خير من ألف شهر", img: IMG_WINDOW },
-      { id: 96,  name: "العلق",    verses: 19, level: 2, juz: "عمّ", theme: "حب القراءة والعلم باسم الله", img: IMG_WINDOW },
-      { id: 95,  name: "التين",    verses: 8,  level: 2, juz: "عمّ", theme: "الله خلق الإنسان في أحسن صورة", img: IMG_MEADOW },
-      { id: 94,  name: "الشرح",    verses: 8,  level: 2, juz: "عمّ", theme: "إن مع العسر يسراً وطمأنينة القلب", img: IMG_MEADOW },
-      { id: 93,  name: "الضحى",    verses: 11, level: 2, juz: "عمّ", theme: "الله لا يترك عباده ويحب اللطف باليتيم", img: IMG_DESERT },
+      { id: 96,  name: "العلق",    verses: 19, level: 2, juz: "عمّ", theme: "حب القراءة والعلم باسم الله", img: IMG_PEN },
+      { id: 95,  name: "التين",    verses: 8,  level: 2, juz: "عمّ", theme: "الله خلق الإنسان في أحسن صورة", img: IMG_FIG },
+      { id: 94,  name: "الشرح",    verses: 8,  level: 2, juz: "عمّ", theme: "إن مع العسر يسراً وطمأنينة القلب", img: IMG_SUNRISE },
+      { id: 93,  name: "الضحى",    verses: 11, level: 2, juz: "عمّ", theme: "الله لا يترك عباده ويحب اللطف باليتيم", img: IMG_SUNRISE },
       { id: 92,  name: "الليل",    verses: 21, level: 2, juz: "عمّ", theme: "الكرم والعطاء ييسّر طريق الخير", img: IMG_NIGHT },
-      { id: 91,  name: "الشمس",    verses: 15, level: 2, juz: "عمّ", theme: "تزكية النفس بالأخلاق الجميلة", img: IMG_DESERT },
-      { id: 90,  name: "البلد",    verses: 20, level: 2, juz: "عمّ", theme: "إطعام الجائع والصبر والرحمة", img: IMG_GARDEN },
-      { id: 89,  name: "الفجر",    verses: 30, level: 2, juz: "عمّ", theme: "النفس المطمئنة تعود إلى ربها سعيدة", img: IMG_DESERT },
+      { id: 91,  name: "الشمس",    verses: 15, level: 2, juz: "عمّ", theme: "تزكية النفس بالأخلاق الجميلة", img: IMG_SUNRISE },
+      { id: 90,  name: "البلد",    verses: 20, level: 2, juz: "عمّ", theme: "إطعام الجائع والصبر والرحمة", img: IMG_DESERT },
+      { id: 89,  name: "الفجر",    verses: 30, level: 2, juz: "عمّ", theme: "النفس المطمئنة تعود إلى ربها سعيدة", img: IMG_SUNRISE },
       { id: 88,  name: "الغاشية",  verses: 26, level: 2, juz: "عمّ", theme: "التفكّر في الإبل والسماء والجبال والأرض", img: IMG_DESERT },
       { id: 87,  name: "الأعلى",   verses: 19, level: 2, juz: "عمّ", theme: "تسبيح الله الذي خلق وسوّى وهدى", img: IMG_MEADOW },
-      { id: 86,  name: "الطارق",   verses: 17, level: 2, juz: "عمّ", theme: "النجم الثاقب وحفظ الله لكل نفس", img: IMG_NIGHT },
+      { id: 86,  name: "الطارق",   verses: 17, level: 2, juz: "عمّ", theme: "النجم الثاقب وحفظ الله لكل نفس", img: IMG_STARS },
 
       // Level 3: 7-8 years (19 units)
-      { id: 85, name: "البروج",   verses: 22, level: 3, juz: "عمّ",   theme: "قصة الصبر والثبات على الإيمان", img: IMG_NIGHT },
-      { id: 84, name: "الانشقاق", verses: 25, level: 3, juz: "عمّ",   theme: "السعي في الحياة نحو رضا الله", img: IMG_NIGHT },
-      { id: 83, name: "المطففين", verses: 36, level: 3, juz: "عمّ",   theme: "الأمانة والعدل في البيع والمعاملة", img: IMG_GARDEN },
-      { id: 82, name: "الانفطار", verses: 19, level: 3, juz: "عمّ",   theme: "عظمة يوم القيامة وحسن الظن بالله", img: IMG_NIGHT },
-      { id: 81, name: "التكوير",  verses: 29, level: 3, juz: "عمّ",   theme: "بديع صنع الله والقرآن هداية للعالمين", img: IMG_DESERT },
-      { id: 80, name: "عبس",      verses: 42, level: 3, juz: "عمّ",   theme: "احترام الجميع ونعم الله في الطعام والنبات", img: IMG_MEADOW },
-      { id: 79, name: "النازعات", verses: 46, level: 3, juz: "عمّ",   theme: "قدرة الله في خلق السماء والأرض والجبال", img: IMG_NIGHT },
-      { id: 78, name: "النبأ",    verses: 40, level: 3, juz: "عمّ",   theme: "نعم الكون العظيمة وجزاء المحسنين", img: IMG_MEADOW },
+      { id: 85, name: "البروج",   verses: 22, level: 3, juz: "عمّ",   theme: "قصة الصبر والثبات على الإيمان", img: IMG_STARS },
+      { id: 84, name: "الانشقاق", verses: 25, level: 3, juz: "عمّ",   theme: "السعي في الحياة نحو رضا الله", img: IMG_STARS },
+      { id: 83, name: "المطففين", verses: 36, level: 3, juz: "عمّ",   theme: "الأمانة والعدل في البيع والمعاملة", img: IMG_FIG },
+      { id: 82, name: "الانفطار", verses: 19, level: 3, juz: "عمّ",   theme: "عظمة يوم القيامة وحسن الظن بالله", img: IMG_STARS },
+      { id: 81, name: "التكوير",  verses: 29, level: 3, juz: "عمّ",   theme: "بديع صنع الله والقرآن هداية للعالمين", img: IMG_STARS },
+      { id: 80, name: "عبس",      verses: 42, level: 3, juz: "عمّ",   theme: "احترام الجميع ونعم الله في الطعام والنبات", img: IMG_FIG },
+      { id: 79, name: "النازعات", verses: 46, level: 3, juz: "عمّ",   theme: "قدرة الله في خلق السماء والأرض والجبال", img: IMG_SUNRISE },
+      { id: 78, name: "النبأ",    verses: 40, level: 3, juz: "عمّ",   theme: "نعم الكون العظيمة وجزاء المحسنين", img: "verses/078_007.jpg" },
       { id: 77, name: "المرسلات", verses: 50, level: 3, juz: "تبارك", theme: "آيات الله في الرياح والمطر والطبيعة", img: IMG_MEADOW },
-      { id: 76, name: "الإنسان",  verses: 31, level: 3, juz: "تبارك", theme: "الشكر وإطعام المسكين واليتيم والأسير", img: IMG_GARDEN },
+      { id: 76, name: "الإنسان",  verses: 31, level: 3, juz: "تبارك", theme: "الشكر وإطعام المسكين واليتيم والأسير", img: IMG_KAWTHAR },
       { id: 75, name: "القيامة",  verses: 40, level: 3, juz: "تبارك", theme: "حرص المسلم على حفظ القرآن وفهمه", img: IMG_WINDOW },
       { id: 74, name: "المدثر",   verses: 56, level: 3, juz: "تبارك", theme: "النظافة والهمّة في نشر الخير", img: IMG_GARDEN },
       { id: 73, name: "المزمل",   verses: 20, level: 3, juz: "تبارك", theme: "ترتيل القرآن والصبر الجميل", img: IMG_WINDOW },
       { id: 72, name: "الجن",     verses: 28, level: 3, juz: "تبارك", theme: "جمال القرآن ودهشة من يسمعه بقلب واعٍ", img: IMG_NIGHT },
-      { id: 71, name: "نوح",      verses: 28, level: 3, juz: "تبارك", theme: "بركات الاستغفار والمطر والأنهار والجنات", img: IMG_MEADOW },
+      { id: 71, name: "نوح",      verses: 28, level: 3, juz: "تبارك", theme: "بركات الاستغفار والمطر والأنهار والجنات", img: IMG_KAWTHAR },
       { id: 70, name: "المعارج",  verses: 44, level: 3, juz: "تبارك", theme: "صفات أهل الجنة: الصلاة والصدق والأمانة", img: IMG_GARDEN },
       { id: 69, name: "الحاقة",   verses: 52, level: 3, juz: "تبارك", theme: "الاستعداد ليوم الحساب بالخير", img: IMG_NIGHT },
-      { id: 68, name: "القلم",    verses: 52, level: 3, juz: "تبارك", theme: "الأخلاق العظيمة والرحمة في قصة أصحاب الجنة", img: IMG_MEADOW },
-      { id: 67, name: "الملك",    verses: 30, level: 3, juz: "تبارك", theme: "اتقان خلق السماوات السبع والنجوم والطير", img: IMG_NIGHT }
+      { id: 68, name: "القلم",    verses: 52, level: 3, juz: "تبارك", theme: "الأخلاق العظيمة والرحمة وقيمة العلم والكتابة", img: IMG_PEN },
+      { id: 67, name: "الملك",    verses: 30, level: 3, juz: "تبارك", theme: "إتقان خلق السماوات السبع والنجوم والطير", img: IMG_STARS }
     ];
 
-    // Full Ayah-by-Ayah Child-Friendly Explanations for Featured Surahs
+    // Full Ayah-by-Ayah Child-Friendly Explanations & Offline Fallback
     const FEATURED = {
       1: {
         scenes: [
-          { img: IMG_GARDEN, ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "نبدأ كل عمل جميل بذكر اسم الله الواسع الرحمة حتى يبارك لنا فيه." },
-          { img: IMG_MEADOW, ayah: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", text: "نشكر الله الذي خلق السماء والأشجار والطيور وكل شيء جميل حولنا." },
-          { img: IMG_DESERT, ayah: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "الله رحيم جداً بنا، يحبنا ويرزقنا الطعام والأمان والحنان في كل وقت." },
-          { img: IMG_NIGHT,  ayah: "مَٰلِكِ يَوْمِ ٱلدِّينِ", text: "الله وحده هو الملك العادل الذي يجازي أهل الخير على أعمالهم الطيبة." },
-          { img: IMG_WINDOW, ayah: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text: "نعبد الله وحده ونطلب منه العون والقوة في دراستنا وأخلاقنا." },
-          { img: IMG_GARDEN, ayah: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", text: "ندعو الله في كل صلاة أن يرشدنا إلى طريق الخير والصدق والأخلاق الحسنة." },
-          { img: IMG_MEADOW, ayah: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", text: "طريق الأنبياء والصالحين الذين أطاعوا الله وفازوا بسعادة الدنيا والجنة." }
+          { numberInSurah: 1, img: "verses/001_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "نبدأ كل عمل جميل كالطعام والقراءة بذكر اسم الله الواسع الرحمة ليبارك لنا فيه." },
+          { numberInSurah: 2, img: "verses/001_002.jpg", ayah: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", text: "نشكر الله الذي خلق السماء والأشجار والطيور والأنهار وكل شيء جميل حولنا." },
+          { numberInSurah: 3, img: "verses/001_003.jpg", ayah: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", text: "الله رحيم جداً بجميع المخلوقات، فنتعلّم أن نكون رحماء بالناس والطيور الصغيرة." },
+          { numberInSurah: 4, img: "verses/001_004.jpg", ayah: "مَٰلِكِ يَوْمِ ٱلدِّينِ", text: "الله وحده هو الملك العادل يوم القيامة الذي يزن الأعمال ويجازي أهل الخير." },
+          { numberInSurah: 5, img: "verses/001_005.jpg", ayah: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text: "نعبد الله وحده ونرفع أيدينا بالدعاء نطلب منه العون والقوة دائماً." },
+          { numberInSurah: 6, img: "verses/001_006.jpg", ayah: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", text: "ندعو الله في كل صلاة أن يرشدنا إلى الطريق المستقيم، طريق الخير والصدق." },
+          { numberInSurah: 7, img: "verses/001_007.jpg", ayah: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", text: "نسير في طريق الصالحين الذين أنعم الله عليهم بالهداية والرضا." }
         ],
         deed: "قل اليوم «الحمد لله» ثلاث مرات عند تذكّر نعم جميلة تحبها.",
-        quiz: {
-          q: "ماذا نطلب من الله في سورة الفاتحة عندما نقول \"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\"؟",
-          options: ["أن يرشدنا إلى طريق الخير والصواب", "أن نلعب طوال الليل", "أن نغضب من أصدقائنا"],
-          answer: 0,
-          explain: "أحسنت! الصراط المستقيم هو طريق الخير الذي يرضي الله."
-        }
+        quiz: { q: "ماذا نطلب من الله في سورة الفاتحة عندما نقول \"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\"؟", options: ["أن يرشدنا إلى طريق الخير والصواب", "أن نلعب طوال الليل", "أن نغضب من أصدقائنا"], answer: 0, explain: "أحسنت! الصراط المستقيم هو طريق الخير الذي يرضي الله." }
       },
       114: {
         scenes: [
-          { img: IMG_WINDOW, ayah: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", text: "عندما نشعر بالخوف أو نذهب للنوم، نحتمي بالله الذي خلقنا ويربّينا بنعمه." },
-          { img: IMG_NIGHT,  ayah: "مَلِكِ ٱلنَّاسِ", text: "الله هو الملك القوي الذي يدبّر كل أمور الكون ويحمينا دائماً." },
-          { img: IMG_GARDEN, ayah: "إِلَٰهِ ٱلنَّاسِ", text: "الله وحده هو الذي نعبده وندعوه وقت الفرح ووقت الحاجة." },
-          { img: IMG_WINDOW, ayah: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", text: "نطلب من الله أن يبعد عنا كل فكرة مزعجة أو همس يدعو للشر." },
-          { img: IMG_NIGHT,  ayah: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", text: "الوسوسة تزول بسرعة عندما نذكر الله ونثق بحمايته." },
-          { img: IMG_DESERT, ayah: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", text: "الله يحمينا من أي أذى ظاهر أو خفي، فنتوكل عليه باطمئنان." }
+          { numberInSurah: 1, img: "verses/114_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", text: "نستعيذ ونحتمي بالله الذي خلق الناس ويرعاهم في كل وقت ومكان." },
+          { numberInSurah: 2, img: "verses/114_002.jpg", ayah: "مَلِكِ ٱلنَّاسِ", text: "الله هو الملك القوي الذي يدبّر شؤون الناس والكون كله." },
+          { numberInSurah: 3, img: "verses/114_003.jpg", ayah: "إِلَٰهِ ٱلنَّاسِ", text: "الله وحده هو الإله الذي نعبده ونصلي له في كل حين." },
+          { numberInSurah: 4, img: "verses/114_004.jpg", ayah: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", text: "نطلب من الله أن يبعد عنا كل وسواس أو فكرة سيئة تدعو للخطأ." },
+          { numberInSurah: 5, img: "verses/114_005.jpg", ayah: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", text: "عندما نذكر الله باطمئنان وهدوء تبتعد الوساوس عن قلوبنا." },
+          { numberInSurah: 6, img: "verses/114_006.jpg", ayah: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", text: "الله يحفظنا من كل أذى ظاهر أو خفي، فنشعر بالأمان ونحن نلعب ونتشارك." }
         ],
         deed: "اقرأ سورة الناس مع ماما أو بابا قبل النوم الليلة.",
-        quiz: {
-          q: "بمن نستعيذ ونحتمي في سورة الناس؟",
-          options: ["بالله رب الناس", "بالألعاب فقط", "بالظلام"],
-          answer: 0,
-          explain: "رائع! الله وحده هو الحافظ الذي يحمينا دائماً."
-        }
+        quiz: { q: "بمن نستعيذ ونحتمي في سورة الناس؟", options: ["بالله رب الناس", "بالألعاب فقط", "بالظلام"], answer: 0, explain: "رائع! الله وحده هو الحافظ الذي يحمينا دائماً." }
       },
       113: {
         scenes: [
-          { img: IMG_DESERT, ayah: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", text: "نحتمي بالله رب الصباح الجميل الذي يشقّ ظلام الليل بنور الفجر." },
-          { img: IMG_GARDEN, ayah: "مِن شَرِّ مَا خَلَقَ", text: "الله يحفظنا برحمته من كل ما قد يضرّنا في يومنا." },
-          { img: IMG_NIGHT,  ayah: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", text: "عندما يأتي الليل المظلم نشعر بالأمان لأن الله يرعانا." },
-          { img: IMG_WINDOW, ayah: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", text: "نبتعد عن كل أذى ونحصّن أنفسنا بذكر الله الطيب." },
-          { img: IMG_MEADOW, ayah: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", text: "نحب الخير لأصدقائنا دائماً وندعو الله أن يحفظ نعمنا." }
+          { numberInSurah: 1, img: "verses/113_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", text: "نحتمي بالله رب الصباح الجميل الذي يبدّد ظلام الليل بنور الفجر." },
+          { numberInSurah: 2, img: "verses/113_002.jpg", ayah: "مِن شَرِّ مَا خَلَقَ", text: "الله يحفظنا برحمته من كل ما قد يؤذينا في يومنا." },
+          { numberInSurah: 3, img: "verses/113_003.jpg", ayah: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", text: "عندما يحلّ الليل المظلم نشعر بالأمان لأن الله يرعانا ويحفظنا." },
+          { numberInSurah: 4, img: "verses/113_004.jpg", ayah: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", text: "نحصّن أنفسنا بذكر الله الطيب لنحتمي من كل شر وأذى." },
+          { numberInSurah: 5, img: "verses/113_005.jpg", ayah: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", text: "نحب الخير لأصدقائنا ونشاركهم بسعادة، وندعو الله أن يحفظ النعم من الحسد." }
         ],
         deed: "إذا رأيت عند صديقك لعبة جميلة، قل: «ما شاء الله، بارك الله له».",
-        quiz: {
-          q: "ما معنى «رب الفلق» في سورة الفلق؟",
-          options: ["رب الصباح الذي يطلع النور", "صاحب البحر فقط", "وقت النوم"],
-          answer: 0,
-          explain: "ممتاز! الفلق هو نور الصباح الجميل."
-        }
+        quiz: { q: "ما معنى «رب الفلق» في سورة الفلق؟", options: ["رب الصباح والنور", "صاحب البحر فقط", "وقت النوم"], answer: 0, explain: "ممتاز! الفلق هو نور الصباح الجميل." }
       },
       112: {
         scenes: [
-          { img: IMG_NIGHT,  ayah: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", text: "الله واحد لا شريك له، هو الذي خلق القمر والنجوم وكل الكون." },
-          { img: IMG_GARDEN, ayah: "ٱللَّهُ ٱلصَّمَدُ", text: "كل المخلوقات تحتاج إلى الله وتدعوه، أما الله فلا يحتاج إلى أحد." },
-          { img: IMG_WINDOW, ayah: "لَمْ يَلِدْ وَلَمْ يُولَدْ", text: "الله عظيم وأزلي، ليس له والد ولا ولد سبحانه." },
-          { img: IMG_MEADOW, ayah: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", text: "لا يوجد أي شيء يشبه الله أو يعادله في عظمته ورحمته." }
+          { numberInSurah: 1, img: "verses/112_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ", text: "الله واحد أحد لا شريك له، وحده نعبده وندعوه." },
+          { numberInSurah: 2, img: "verses/112_002.jpg", ayah: "ٱللَّهُ ٱلصَّمَدُ", text: "كل المخلوقات تحتاج إلى الله وتدعوه، أما الله سبحانه فلا يحتاج إلى أحد." },
+          { numberInSurah: 3, img: "verses/112_003.jpg", ayah: "لَمْ يَلِدْ وَلَمْ يُولَدْ", text: "الله عظيم وأزلي؛ ليس له والد ولا ولد، فنتأمل في عظمة خلقه سبحانه." },
+          { numberInSurah: 4, img: "verses/112_004.jpg", ayah: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", text: "لا يوجد أي شيء في الكون يشبه الله أو يعادله في عظمته ورحمته." }
         ],
-        deed: "تذكّر أن الله معك ويرى عملك الطيب حتى لو لم يرك أحد.",
-        quiz: {
-          q: "ما معنى \"ٱللَّهُ ٱلصَّمَدُ\" في سورة الإخلاص؟",
-          options: ["الذي يقصده الجميع ويحتاجون إليه", "الذي يسافر بعيداً", "الذي ينام ليلاً"],
-          answer: 0,
-          explain: "ممتاز! جميع المخلوقات تلجأ إلى الله في حاجاتها."
-        }
+        deed: "تذكّر أن الله واحد أحد يراك ويحب عملك الطيب في كل وقت.",
+        quiz: { q: "ما معنى \"ٱللَّهُ ٱلصَّمَدُ\" في سورة الإخلاص؟", options: ["الذي يقصده الجميع ويحتاجون إليه", "الذي يسافر بعيداً", "الذي ينام ليلاً"], answer: 0, explain: "أحسنت! جميع المخلوقات تلجأ إلى الله في حاجاتها." }
+      },
+      111: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/111_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ تَبَّتْ يَدَآ أَبِى لَهَبٍۢ وَتَبَّ", text: "من يفعل الشر والأذى يخسر جهده وتفشل خطته السيئة." },
+          { numberInSurah: 2, img: "verses/111_002.jpg", ayah: "مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ", text: "المال وحده لا ينفع الإنسان ولا يحميه إذا كان يعمل الشر ويؤذي الناس." },
+          { numberInSurah: 3, img: "verses/111_003.jpg", ayah: "سَيَصْلَىٰ نَارًۭا ذَاتَ لَهَبٍۢ", text: "تحذّر الآية من عاقبة الأذى والتكبر على الحق يوم القيامة." },
+          { numberInSurah: 4, img: "verses/111_004.jpg", ayah: "وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ", text: "تذكّرنا الآية بأن من ينشر الأذى بين الناس يُجازى على فعله." },
+          { numberInSurah: 5, img: "verses/111_005.jpg", ayah: "فِى جِيدِهَا حَبْلٌۭ مِّن مَّسَدٍۭ", text: "نتعلّم أن نبتعد عن الأذى والغيبة وأن نستخدم أيدينا ولساننا في الخير." }
+        ],
+        deed: "استخدم يديك ولسانك اليوم في مساعدة أهلك وقول الكلام الطيب.",
+        quiz: { q: "ماذا نتعلّم من سورة المسد؟", options: ["أن الأذى والتكبّر لا ينفعان صاحبهما", "أن نؤذي من حولنا", "أن نجمع المال فقط"], answer: 0, explain: "رائع! المال لا ينفع إذا استُخدم في الشر والأذى." }
+      },
+      110: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/110_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ", text: "عندما يأتي نصر الله وفرجه وتفتح أبواب الخير، نحمد الله ونشكره." },
+          { numberInSurah: 2, img: "verses/110_002.jpg", ayah: "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا", text: "فرح الناس بدخول دين الله أفواجاً لأن الإسلام دين رحمة وهداية وسلام." },
+          { numberInSurah: 3, img: "verses/110_003.jpg", ayah: "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا", text: "عند كل نجاح وفرح نسبّح الله ونحمده ونستغفره بتواضع." }
+        ],
+        deed: "عندما تنجح في مهمة أو لعبة، قل: «سبحان الله والحمد لله».",
+        quiz: { q: "ماذا نفعل عند الفرح والنصر كما تعلّمنا سورة النصر؟", options: ["نسبّح الله ونحمده ونستغفره", "نتكبر على أصدقائنا", "ننسى شكر الله"], answer: 0, explain: "ممتاز! الشكر والاستغفار أجمل ما نفعله عند النجاح." }
+      },
+      109: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/109_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ", text: "نتعلّم من السورة الوضوح والثبات على الحق مع أدب الحديث." },
+          { numberInSurah: 2, img: "verses/109_002.jpg", ayah: "لَآ أَعْبُدُ مَا تَعْبُدُونَ", text: "نحن لا نعبد إلا الله وحده لا شريك له." },
+          { numberInSurah: 3, img: "verses/109_003.jpg", ayah: "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ", text: "المسلم ثابت على إيمانه بالله ولا يقلّد من يعبد غير الله." },
+          { numberInSurah: 4, img: "verses/109_004.jpg", ayah: "وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ", text: "تؤكد السورة ثبات النبي ﷺ على عبادة الله وحده." },
+          { numberInSurah: 5, img: "verses/109_005.jpg", ayah: "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ", text: "تجدّد الآية التأكيد على التمييز الواضح بين عبادة الله وحده وغيرها." },
+          { numberInSurah: 6, img: "verses/109_006.jpg", ayah: "لَكُمْ دِينُكُمْ وَلِىَ دِينِ", text: "نتمسّك بديننا الحق ونعامِل الآخرين بأدب واحترام." }
+        ],
+        deed: "احرص اليوم على أداء صلاتك بخشوع وحب لله وحده.",
+        quiz: { q: "من نعبد وحدَه كما تعلّمنا سورة الكافرون؟", options: ["الله وحده لا شريك له", "النجوم والكواكب", "الأصنام"], answer: 0, explain: "بارك الله فيك! المسلم يعبد الله وحده ويثبت على إيمانه." }
       },
       108: {
         scenes: [
-          { img: IMG_MEADOW, ayah: "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ", text: "الكوثر هو الخير الكثير والنهر الجميل في الجنة الذي أهداه الله لنبينا." },
-          { img: IMG_GARDEN, ayah: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", text: "عندما يرزقنا الله النعم نشكره بالصلاة والصدقة ومساعدة الآخرين." },
-          { img: IMG_DESERT, ayah: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", text: "من يحب الخير ويعبد الله يبقى ذكره طيباً ومباركاً دائماً." }
+          { numberInSurah: 1, img: "verses/108_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ", text: "الكوثر هو الخير الكثير والنهر المبارك الذي أعطاه الله لنبينا ﷺ." },
+          { numberInSurah: 2, img: "verses/108_002.jpg", ayah: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", text: "نشكر الله على نعمه الكثيرة بالصلاة والعطاء والإحسان." },
+          { numberInSurah: 3, img: "verses/108_003.jpg", ayah: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", text: "من يحب الله ويعمل الخير يبقى ذكره طيباً ومباركاً دائماً." }
         ],
         deed: "شارك لعبتك أو طعامك اليوم مع أخيك أو صديقك شكراً لله.",
-        quiz: {
-          q: "كيف نشكر الله على النعم الكثيرة كما تعلّمنا سورة الكوثر؟",
-          options: ["بالصلاة وإكرام الناس بالخير", "بترك الصلاة", "بإخفاء كل النعم عن الجميع"],
-          answer: 0,
-          explain: "بارك الله فيك! الشكر يكون بالصلاة والعطاء."
-        }
+        quiz: { q: "كيف نشكر الله على النعم الكثيرة كما تعلّمنا سورة الكوثر؟", options: ["بالصلاة وإكرام الناس بالخير", "بترك الصلاة", "بإخفاء كل النعم عن الجميع"], answer: 0, explain: "بارك الله فيك! الشكر يكون بالصلاة والعطاء." }
+      },
+      107: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/107_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ", text: "تعلّمنا السورة الإيمان بيوم الحساب وأهمية الأعمال الصالحة." },
+          { numberInSurah: 2, img: "verses/107_002.jpg", ayah: "فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ", text: "لا نؤذي اليتيم ولا نستبعد أحداً، بل نحترمه ونلطف به." },
+          { numberInSurah: 3, img: "verses/107_003.jpg", ayah: "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ", text: "نشجّع بعضنا دائماً على إطعام المحتاج ومشاركة الطعام الطيب." },
+          { numberInSurah: 4, img: "verses/107_004.jpg", ayah: "فَوَيْلٌۭ لِّلْمُصَلِّينَ", text: "تنبهنا السورة إلى أهمية الخشوع والانتباه في صلاتنا." },
+          { numberInSurah: 5, img: "verses/107_005.jpg", ayah: "ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ", text: "لا ننشغل باللعب عن وقت الصلاة، بل نحافظ عليها في وقتها." },
+          { numberInSurah: 6, img: "verses/107_006.jpg", ayah: "ٱلَّذِينَ هُمْ يُرَآءُونَ", text: "نعمل الخير لنرضي الله وحده، لا لكي نتباهى أمام الناس." },
+          { numberInSurah: 7, img: "verses/107_007.jpg", ayah: "وَيَمْنَعُونَ ٱلْمَاعُونَ", text: "نتشارك الأدوات البسيطة ونعير أصدقاءنا ما يحتاجون إليه بكل سرور." }
+        ],
+        deed: "أعِر قلمك أو لعبتك اليوم لصديقك أو أخيك بابتسامة جميلة.",
+        quiz: { q: "أي سلوك جميل تشجّعنا عليه سورة الماعون؟", options: ["اللطف باليتيم ومساعدة المحتاج وإعارة الأدوات", "السخرية من الآخرين", "الانشغال باللعب عن الصلاة"], answer: 0, explain: "أحسنت! الإسلام يعلّمنا الرحمة ومشاركة الخير." }
+      },
+      106: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/106_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ لِإِيلَٰفِ قُرَيْشٍ", text: "ذكّر الله أهل قريش بنعمته عليهم بالألفة والأمان في أسفارهم." },
+          { numberInSurah: 2, img: "verses/106_002.jpg", ayah: "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ", text: "كانت رحلاتهم في الشتاء والصيف تجلب لهم الخير والطعام بأمان." },
+          { numberInSurah: 3, img: "verses/106_003.jpg", ayah: "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ", text: "شكر الله يكون بعبادته وحده رب هذا البيت الحرام (الكعبة المشرفة)." },
+          { numberInSurah: 4, img: "verses/106_004.jpg", ayah: "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ", text: "الله هو الذي يطعمنا من جوع ويؤمّننا من خوف، فلنشكره دائماً." }
+        ],
+        deed: "قل «الحمد لله» على طعامك وأمان بيتك قبل الأكل وبعده.",
+        quiz: { q: "على أي نعمتين نشكر الله في آخر سورة قريش؟", options: ["الطعام والأمان", "اللعب والسهر", "الغضب والخوف"], answer: 0, explain: "ممتاز! الطعام من جوع والأمان من خوف من أعظم النعم." }
+      },
+      105: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/105_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ", text: "جاء جيش الفيل يريد هدم الكعبة، فحفظ الله بيته الحرام بقدرته." },
+          { numberInSurah: 2, img: "verses/105_002.jpg", ayah: "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍۢ", text: "أفشل الله خطتهم السيئة ولم يترك لهم سبيلاً إلى أذية البيت الحرام." },
+          { numberInSurah: 3, img: "verses/105_003.jpg", ayah: "وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ", text: "أرسل الله أسراباً كثيرة من الطيور (أبابيل) لحماية الكعبة المشرفة." },
+          { numberInSurah: 4, img: "verses/105_004.jpg", ayah: "تَرْمِيهِم بِحِجَارَةٍۢ مِّن سِجِّيلٍۢ", text: "كانت الطيور تحمل حجارة صغيرة بأمر الله لتردّ المعتدين." },
+          { numberInSurah: 5, img: "verses/105_005.jpg", ayah: "فَجَعَلَهُمْ كَعَصْفٍۢ مَّأْكُولٍۭ", text: "انتهى أمر الجيش بخسارة عظيمة وعاد بيت الله الحرام آمناً." }
+        ],
+        deed: "تذكّر دائماً أن الله قوي يحميك ويحمي بيته الحرام.",
+        quiz: { q: "ماذا أرسل الله لحماية الكعبة في سورة الفيل؟", options: ["طيراً أبابيل (أسراباً من الطيور)", "سيارات سريعة", "قوارب صغيرة"], answer: 0, explain: "أحسنت! أرسل الله طيراً أبابيل فحفظت بيته الحرام." }
+      },
+      104: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/104_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَيْلٌۭ لِّكُلِّ هُمَزَةٍۢ لُّمَزَةٍ", text: "لا نسخر من الآخرين ولا نؤذيهم بالكلام أو الإشارة، بل نكون لطفاء." },
+          { numberInSurah: 2, img: "verses/104_002.jpg", ayah: "ٱلَّذِى جَمَعَ مَالًۭا وَعَدَّدَهُۥ", text: "من يجمع المال فقط ويبخل به يظن أن ماله هو الأهم في الحياة." },
+          { numberInSurah: 3, img: "verses/104_003.jpg", ayah: "يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ", text: "لا يبقى المال للأبد، بل الذي يبقى هو العمل الصالح الطيب." },
+          { numberInSurah: 4, img: "verses/104_004.jpg", ayah: "كَلَّا ۖ لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ", text: "تحذّر السورة من عاقبة البخل والسخرية من الناس." },
+          { numberInSurah: 5, img: "verses/104_005.jpg", ayah: "وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ", text: "توقظنا الآية لنتأمّل ونتعلّم معنى العدل والجزاء عند الله." },
+          { numberInSurah: 6, img: "verses/104_006.jpg", ayah: "نَارُ ٱللَّهِ ٱلْمُوقَدَةُ", text: "تعظّم الآية التحذير من عاقبة الأذى والتكبّر وتدعونا للتوبة والخير." },
+          { numberInSurah: 7, img: "verses/104_007.jpg", ayah: "ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ", text: "الله عالم بما في القلوب من نوايا طيبة أو سيئة." },
+          { numberInSurah: 8, img: "verses/104_008.jpg", ayah: "إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌۭ", text: "نتعلّم أن نبتعد عن كل عمل سيئ ونطلب العافية والهداية من الله." },
+          { numberInSurah: 9, img: "verses/104_009.jpg", ayah: "فِى عَمَدٍۢ مُّمَدَّدَةٍۭ", text: "تذكّرنا الآيات بأهمية لطف اللسان والأمانة والرضا برزق الله." }
+        ],
+        deed: "اختر اليوم كلمة لطيفة تمدح بها صديقك أو أحد أفراد أسرتك.",
+        quiz: { q: "ما السلوك الذي تحذّرنا منه سورة الهمزة؟", options: ["السخرية من الناس والأذى بالكلام", "احترام الأصدقاء", "قول الكلام الطيب"], answer: 0, explain: "ممتاز! المؤمن لطيف اللسان ويحترم الجميع." }
       },
       103: {
         scenes: [
-          { img: IMG_DESERT, ayah: "وَٱلْعَصْرِ", text: "يقسم الله بالزمن والوقت ليعلّمنا أن كل دقيقة تمرّ علينا ثمينة جداً." },
-          { img: IMG_WINDOW, ayah: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", text: "من يضيّع وقته في الكسل والأشياء غير المفيدة يخسر كنزه الغالي." },
-          { img: IMG_GARDEN, ayah: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", text: "الرابحون هم أهل الإيمان والعمل الطيب الذين ينصحون بعضهم بالصدق والصبر." }
+          { numberInSurah: 1, img: "verses/103_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلْعَصْرِ", text: "يقسم الله بالزمن والوقت (العصر) ليعلّمنا أن كل دقيقة كنز ثمين." },
+          { numberInSurah: 2, img: "verses/103_002.jpg", ayah: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", text: "من يضيّع وقته فيما لا ينفع يخسر فرصاً جميلة للتعلّم والخير." },
+          { numberInSurah: 3, img: "verses/103_003.jpg", ayah: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", text: "الرابحون هم الذين يؤمنون ويعملون الصالحات وينصحون بعضهم بالحق والصبر." }
         ],
         deed: "رتّب غرفتك أو اقرأ صفحة مفيدة اليوم لتحافظ على وقتك الثمين.",
-        quiz: {
-          q: "بمَ ينصح الأصدقاء الصالحون بعضهم في سورة العصر؟",
-          options: ["بالحق والصبر", "بالغضب والصراخ", "بإضاعة الوقت"],
-          answer: 0,
-          explain: "أحسنت يا بطل! التواصي بالحق والصبر من أسباب النجاح."
-        }
+        quiz: { q: "بمَ ينصح الأصدقاء الصالحون بعضهم في سورة العصر؟", options: ["بالحق والصبر", "بالغضب والصراخ", "بإضاعة الوقت"], answer: 0, explain: "أحسنت يا بطل! التواصي بالحق والصبر من أسباب النجاح." }
+      },
+      102: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/102_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ أَلْهَىٰكُمُ ٱلتَّكَاثُرُ", text: "التنافس في كثرة الألعاب والأشياء قد يُلهينا عن ذكر الله وفعل الخير." },
+          { numberInSurah: 2, img: "verses/102_002.jpg", ayah: "حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ", text: "تذكّرنا الآية بأن الدنيا قصيرة وأن الأهم هو العمل الصالح." },
+          { numberInSurah: 3, img: "verses/102_003.jpg", ayah: "كَلَّا سَوْفَ تَعْلَمُونَ", text: "سيعرف الإنسان حقيقة ما هو الأهم والأبقى في حياته." },
+          { numberInSurah: 4, img: "verses/102_004.jpg", ayah: "ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ", text: "تكرّر الآية التنبيه لنتعلّم ونستعد بالخير دائماً." },
+          { numberInSurah: 5, img: "verses/102_005.jpg", ayah: "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ", text: "العلم الحقيقي يدعونا أن نختار الطريق الصحيح ونشكر الله." },
+          { numberInSurah: 6, img: "verses/102_006.jpg", ayah: "لَتَرَوُنَّ ٱلْجَحِيمَ", text: "تحذّرنا الآية من الغفلة وتذكّرنا بحساب يوم القيامة." },
+          { numberInSurah: 7, img: "verses/102_007.jpg", ayah: "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ", text: "يوم القيامة تظهر الحقائق واضحة لكل إنسان." },
+          { numberInSurah: 8, img: "verses/102_008.jpg", ayah: "ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ", text: "كل نعمة طعام وماء وأمان أنعم الله بها علينا تستحق الشكر والحمد." }
+        ],
+        deed: "تذكّر ثلاث نعم جميلة عندك الآن واشكر الله عليها بصوت واضح.",
+        quiz: { q: "ماذا يجب أن نقول عند كل نعمة أنعم الله بها علينا كما تذكّرنا سورة التكاثر؟", options: ["الحمد لله شكراً على نعمه", "لا أهتم بهذه النعم", "أريد أكثر فقط دون شكر"], answer: 0, explain: "بارك الله فيك! شكر النعم يحفظها ويزيدها." }
+      },
+      101: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/101_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْقَارِعَةُ", text: "القارعة اسم من أسماء يوم القيامة، تدعونا للاستعداد بالخير." },
+          { numberInSurah: 2, img: "verses/101_002.jpg", ayah: "مَا ٱلْقَارِعَةُ", text: "توقظنا الآية للتفكّر في عظمة ذلك اليوم العظيم." },
+          { numberInSurah: 3, img: "verses/101_003.jpg", ayah: "وَمَآ أَدْرَىٰكَ مَا ٱلْقَارِعَةُ", text: "نتعلّم من شرح الكبار أن يوم القيامة يوم عدل وحساب." },
+          { numberInSurah: 4, img: "verses/101_004.jpg", ayah: "يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ", text: "من عجائب ذلك اليوم أن الأمور تتغيّر بقدرة الله العظيمة (شُبّه التناثر بالفراش)." },
+          { numberInSurah: 5, img: "verses/101_005.jpg", ayah: "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ", text: "تُظهر الآية قدرة الله العظيمة على تبديل حال الجبال الصلبة كالصوف الخفيف." },
+          { numberInSurah: 6, img: "verses/101_006.jpg", ayah: "فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ", text: "من تكثر أعماله الصالحة وتثقل ميزانه بالخير يفوز ويسعد." },
+          { numberInSurah: 7, img: "verses/101_007.jpg", ayah: "فَهُوَ فِى عِيشَةٍۢ رَّاضِيَةٍۢ", text: "أهل الخير يفوزون بعيشة راضية وسعادة عظيمة برحمة الله." },
+          { numberInSurah: 8, img: "verses/101_008.jpg", ayah: "وَأَمَّا مَنْ خَفَّتْ مَوَٰزِينُهُۥ", text: "ومن تقلّ أعماله الطيبة يخفّ ميزانه فيحتاج أن يجتهد في الخير اليوم." },
+          { numberInSurah: 9, img: "verses/101_009.jpg", ayah: "فَأُمُّهُۥ هَاوِيَةٌۭ", text: "تحذّر الآية من عاقبة التفريط في الإيمان والعمل الصالح." },
+          { numberInSurah: 10, img: "verses/101_010.jpg", ayah: "وَمَآ أَدْرَىٰكَ مَا هِيَهْ", text: "نسأل الله أن يهدينا للخير ويجنّبنا كل ما لا يرضيه." },
+          { numberInSurah: 11, img: "verses/101_011.jpg", ayah: "نَارٌ حَامِيَةٌۢ", text: "نحرص على الطاعة والصدق والإحسان لنفوز برضا الله والجنة." }
+        ],
+        deed: "اعمل اليوم عملاً صالحاً صغيراً يثقّل ميزان حسناتك كمساعدة أمك.",
+        quiz: { q: "ما الذي يثقّل ميزان الإنسان يوم القيامة في سورة القارعة؟", options: ["الأعمال الصالحة الطيبة", "الكسل وإضاعة الوقت", "إيذاء الآخرين"], answer: 0, explain: "رائع! كل عمل طيب يثقّل ميزان الخير." }
+      },
+      100: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/100_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلْعَٰدِيَٰتِ ضَبْحًۭا", text: "يقسم الله بالخيول القوية السريعة وهي تجري بنشاط." },
+          { numberInSurah: 2, img: "verses/100_002.jpg", ayah: "فَٱلْمُورِيَٰتِ قَدْحًۭا", text: "حين تضرب حوافر الخيل الحجارة بقوة يظهر الشرر بقدرة الله." },
+          { numberInSurah: 3, img: "verses/100_003.jpg", ayah: "فَٱلْمُغِيرَٰتِ صُبْحًۭا", text: "تعدو الخيول في وقت الصباح الباكر بنشاط وهمّة." },
+          { numberInSurah: 4, img: "verses/100_004.jpg", ayah: "فَأَثَرْنَ بِهِۦ نَقْعًۭا", text: "تُثير الخيول الغبار خلفها في مشهد يظهر قوتها وعظمة خالقها." },
+          { numberInSurah: 5, img: "verses/100_005.jpg", ayah: "فَوَسَطْنَ بِهِۦ جَمْعًا", text: "تمضي الخيول معاً بنظام وقوة تذكّرنا بنعم الله الكثيرة." },
+          { numberInSurah: 6, img: "verses/100_006.jpg", ayah: "إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ لَكَنُودٌۭ", text: "لا نكون غير راضين عند النعمة، بل نشكر الله على ما أعطانا دائماً." },
+          { numberInSurah: 7, img: "verses/100_007.jpg", ayah: "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌۭ", text: "يعرف الإنسان في قلبه نعم الله، فليعترف بها ويشكره." },
+          { numberInSurah: 8, img: "verses/100_008.jpg", ayah: "وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ", text: "نحبّ الخير والعطاء ولا نجعل التعلق بالمال يمنعنا من المساعدة." },
+          { numberInSurah: 9, img: "verses/100_009.jpg", ayah: "۞ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ", text: "تذكّرنا الآية بيوم البعث والحساب، فنعمل الخير في دنيانا." },
+          { numberInSurah: 10, img: "verses/100_010.jpg", ayah: "وَحُصِّلَ مَا فِى ٱلصُّدُورِ", text: "تُظهر يوم القيامة النوايا الطيبة في القلوب أمام الله العليم." },
+          { numberInSurah: 11, img: "verses/100_011.jpg", ayah: "إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍۢ لَّخَبِيرٌۢ", text: "الله خبير بكل شيء نفعله ونقوله وننويه في قلوبنا دائماً." }
+        ],
+        deed: "اشكر الله اليوم على نعمة الصحة والنشاط والحركة.",
+        quiz: { q: "ما المخلوقات الجميلة المذكورة في أول سورة العاديات؟", options: ["الخيول السريعة (العاديات)", "الأسماك", "الفراشات"], answer: 0, explain: "ممتاز! العاديات هي الخيول الجارية بقوة." }
+      },
+      99: {
+        scenes: [
+          { numberInSurah: 1, img: "verses/099_001.jpg", ayah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا", text: "تذكّرنا الآية بقدرة الله العظيمة على الأرض يوم القيامة." },
+          { numberInSurah: 2, img: "verses/099_002.jpg", ayah: "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا", text: "الأرض تحفظ أسرارها وخيراتها وتُظهر كل شيء بأمر الله." },
+          { numberInSurah: 3, img: "verses/099_003.jpg", ayah: "وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا", text: "يسأل الإنسان في دهشة عن هذه الأحداث العظيمة فيتعلّم قدرة الله." },
+          { numberInSurah: 4, img: IMG_MEADOW, ayah: "يَوْمَئِذٍۢ تُحَدِّثُ أَخْبَارَهَا", text: "يومئذ تتحدث الأرض بما عمل الناس عليها من خير أو غيره." },
+          { numberInSurah: 5, img: IMG_MEADOW, ayah: "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا", text: "كل ذلك يحدث بأمر الله وحكمته وقدرته." },
+          { numberInSurah: 6, img: IMG_MEADOW, ayah: "يَوْمَئِذٍۢ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًۭا لِّيُرَوْا۟ أَعْمَٰلَهُمْ", text: "يأتي الناس ليروا نتيجة أعمالهم بعدل الله ورحمته." },
+          { numberInSurah: 7, img: IMG_MEADOW, ayah: "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًۭا يَرَهُۥ", text: "كل عمل خير ولو كان صغيراً جداً يراه الله ويكافئنا عليه!" },
+          { numberInSurah: 8, img: IMG_MEADOW, ayah: "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍۢ شَرًّۭا يَرَهُۥ", text: "لذلك نبتعد حتى عن الخطأ الصغير ونكثر من الخير دائماً." }
+        ],
+        deed: "افعل اليوم خيراً صغيراً ولو كان إزالة أذى عن الطريق أو ابتسامة طيبة.",
+        quiz: { q: "هل يرى الله العمل الصغير جداً من الخير؟", options: ["نعم، يراه ويجزي عليه خيراً", "لا يراه أبداً", "يرى الأعمال الكبيرة فقط"], answer: 0, explain: "أحسنت! من يعمل مثقال ذرة خيراً يره." }
+      },
+      95: {
+        scenes: [
+          { img: IMG_FIG,     ayah: "وَٱلتِّينِ وَٱلزَّيْتُونِ", text: "انظر إلى سلال التين والزيتون الطازجة؛ نعم طيبة ولذيذة أنعم الله بها علينا." },
+          { img: IMG_SUNRISE, ayah: "وَطُورِ سِينِينَ • وَهَٰذَا ٱلْبَلَدِ ٱلْأَمِينِ", text: "أرض مباركة آمنة ومليئة بالنور والبركة." },
+          { img: IMG_MEADOW,  ayah: "لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ", text: "خلقنا الله في أجمل وأحسن صورة فنشكره دائماً." }
+        ],
+        deed: "اذكر «بسم الله» قبل الأكل و«الحمد لله» بعده.",
+        quiz: { q: "ما هما الثمرتان المباركتان في أول سورة التين؟", options: ["التين والزيتون", "البطاطس والبصل", "الورد والعشب"], answer: 0, explain: "أحسنت! التين والزيتون من نعم الله المباركة." }
+      },
+      68: {
+        scenes: [
+          { img: IMG_PEN, ayah: "نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ", text: "انظر إلى القلم والصحيفة؛ به نكتب العلم النافع ونحفظ الخير والمعرفة." },
+          { img: IMG_PEN, ayah: "مَآ أَنتَ بِنِعْمَةِ رَبِّكَ بِمَجْنُونٍ", text: "يحفظ الله نبيه ﷺ ويكرمه بعقل حكيم ونور عظيم." },
+          { img: IMG_PEN, ayah: "وَإِنَّ لَكَ لَأَجْرًا غَيْرَ مَمْنُونٍ", text: "من يجتهد في الخير وطلب العلم ينال أجراً كبيراً لا ينقطع." },
+          { img: IMG_PEN, ayah: "وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ", text: "أجمل ما يتعلّمه الإنسان بالقلم والعلم هو الأخلاق العظيمة والرحمة." }
+        ],
+        deed: "اكتب اليوم كلمة جميلة أو ارسم لوحة طيبة تشجّعك على حبّ العلم.",
+        quiz: { q: "بماذا أقسم الله في بداية سورة القلم؟", options: ["بالقلم وما يكتبه الناس من علم", "بالسيوف والحروب", "بالبحار العميقة"], answer: 0, explain: "رائع! القلم رمز للعلم والكتابة والأدب في الإسلام." }
+      },
+      67: {
+        scenes: [
+          { img: IMG_STARS, ayah: "تَبَٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ", text: "الله هو مالك هذا الكون البديع والقادر على كل شيء." },
+          { img: IMG_STARS, ayah: "ٱلَّذِى خَلَقَ سَبْعَ سَمَٰوَٰتٍ طِبَاقًا", text: "انظر إلى السماوات السبع المتقنة الصنع بلا أي عيب أو شق." },
+          { img: IMG_STARS, ayah: "وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَٰبِيحَ", text: "زيّن الله السماء بالنجوم المضيئة كالمصابيح لتبهرنا بعظمة خلقه." }
+        ],
+        deed: "تأمّل السماء الليلة وقل: «سبحان الله الخالق العظيم».",
+        quiz: { q: "بماذا زيّن الله السماء الدنيا في سورة الملك؟", options: ["بالنجوم المضيئة كالمصابيح", "بالحجارة فقط", "بالرمال"], answer: 0, explain: "مذهل! لقد وصلت لقمة الرحلة عند سورة الملك." }
       }
     };
 
@@ -920,36 +1126,48 @@
       };
     }
 
-    // Build FULL Ayah-by-Ayah scenes for any surah
+    // Build FULL Ayah-by-Ayah scenes — ALWAYS matches exact ayah number to VERSE_IMAGES!
     function buildFullScenes(surah, fetchedAyahs) {
       const feat = FEATURED[surah.id];
+      const notes = VERSE_NOTES[surah.id] || {};
       if (fetchedAyahs && fetchedAyahs.length > 0) {
         return fetchedAyahs.map((a, i) => {
-          const custom = feat && feat.scenes && feat.scenes[i];
+          const n = Number(a.numberInSurah);
+          const exactImg = getVerseImage(surah.id, n);
+          const custom = feat && feat.scenes && feat.scenes.find(sc => sc.numberInSurah === n);
+          const customPos = feat && feat.scenes && !custom ? feat.scenes[i] : null;
           return {
-            numberInSurah: a.numberInSurah,
+            numberInSurah: n,
             ayah: a.text,
             audio: a.audio,
-            img: custom ? custom.img : SCENE_GALLERY[(surah.id + i) % SCENE_GALLERY.length],
-            text: custom
-              ? custom.text
-              : `الآية ${a.numberInSurah} من سورة ${surah.name} · تذكّر معناها الجميل: ${surah.theme}.`
+            hasExactImg: Boolean(exactImg),
+            img: exactImg || (custom && custom.img) || (customPos && customPos.img) || surah.img || SCENE_GALLERY[(surah.id + i) % SCENE_GALLERY.length],
+            text: notes[n]
+              || (custom && custom.text)
+              || (customPos && customPos.text)
+              || `الآية ${n} من سورة ${surah.name} · تذكّر معناها الجميل: ${surah.theme}.`
           };
         });
       }
       if (feat && feat.scenes && feat.scenes.length) {
-        return feat.scenes.map((sc, i) => ({
-          numberInSurah: i + 1,
-          ayah: sc.ayah,
-          audio: null,
-          img: sc.img,
-          text: sc.text
-        }));
+        return feat.scenes.map((sc, i) => {
+          const n = sc.numberInSurah || (i + 1);
+          const exactImg = getVerseImage(surah.id, n);
+          return {
+            numberInSurah: n,
+            ayah: sc.ayah,
+            audio: null,
+            hasExactImg: Boolean(exactImg),
+            img: exactImg || sc.img || surah.img,
+            text: notes[n] || sc.text
+          };
+        });
       }
       return [{
         numberInSurah: 1,
         ayah: `سُورَةُ ${surah.name}`,
         audio: null,
+        hasExactImg: false,
         img: surah.img,
         text: `تضم هذه السورة ${surah.verses} آيات مباركة تعلّمنا: ${surah.theme}. عند توفر الاتصال ستظهر جميع آياتها تلقائياً.`
       }];
@@ -1000,7 +1218,7 @@
         return `
           <button data-surah-id="${s.id}" class="surah-card text-right bg-white rounded-3xl overflow-hidden border ${done ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-200/80"} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col">
             <div class="relative h-28 w-full overflow-hidden">
-              <img src="${s.img}" alt="سورة ${s.name}" class="w-full h-full object-cover" />
+              <img src="${s.img}" alt="سورة ${s.name}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent"></div>
               <div class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 text-teal-900 font-extrabold text-xs flex items-center justify-center shadow">${orderIdx}</div>
               <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${done ? "bg-amber-400 text-slate-950" : "bg-white/90 text-slate-800"}">${badgeText}</div>
@@ -1008,9 +1226,15 @@
             </div>
             <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5 w-full">
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.theme}</p>
-              <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center justify-between pt-1 gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lvColor}">${LEVEL_META[s.level].short}</span>
-                <span class="text-xs font-bold text-slate-500">${s.verses} آيات · فيديو</span>
+                <span class="text-xs font-bold ${getVerseImageCount(s.id) === s.verses ? "text-emerald-700" : getVerseImageCount(s.id) > 0 ? "text-amber-700" : "text-slate-500"}">${
+                  getVerseImageCount(s.id) === s.verses
+                    ? `✨ ${s.verses}/${s.verses} صور آيات`
+                    : getVerseImageCount(s.id) > 0
+                      ? `🖼 ${getVerseImageCount(s.id)}/${s.verses} صور آيات`
+                      : `${s.verses} آيات · فيديو`
+                }</span>
               </div>
             </div>
           </button>
@@ -1114,7 +1338,11 @@
       // Immediately show rich featured scenes while fetching complete audio/ayahs
       sceneList = buildFullScenes(surah, audioCache[surah.id] || null);
       loadedAyahs = audioCache[surah.id] || [];
-      document.getElementById("lessonModal").classList.remove("hidden");
+      const modalEl = document.getElementById("lessonModal");
+      modalEl.classList.remove("hidden");
+      const modalBody = modalEl.querySelector(".overflow-y-auto");
+      if (modalBody) modalBody.scrollTop = 0;
+      modalEl.scrollTop = 0;
       switchLessonTab("story");
       renderStoryScene();
       refreshIcons();
@@ -1166,13 +1394,22 @@
       if (!sceneList.length) return;
       const scene = sceneList[activeSceneIdx];
       const img = document.getElementById("storyImg");
+      const imgBg = document.getElementById("storyImgBg");
 
-      // Re-trigger smooth camera motion animation on every ayah change
+      // Re-trigger smooth camera motion animation on every ayah change (without cropping 1:1 art!)
       const camClass = CAM_MODES[activeSceneIdx % CAM_MODES.length];
-      img.className = "w-full h-full object-cover";
+      img.className = "max-h-full max-w-full w-auto h-full object-contain rounded-2xl shadow-2xl";
       void img.offsetWidth;
       img.src = scene.img;
-      img.className = `w-full h-full object-cover ${camClass} ${isVideoPlaying ? "" : "cam-paused"}`;
+      if (imgBg) imgBg.src = scene.img;
+      img.className = `max-h-full max-w-full w-auto h-full object-contain rounded-2xl shadow-2xl ${camClass} ${isVideoPlaying ? "" : "cam-paused"}`;
+
+      // Preload next ayah image for instant flicker-free transitions
+      const nextScene = sceneList[activeSceneIdx + 1];
+      if (nextScene && nextScene.img) {
+        const preload = new Image();
+        preload.src = nextScene.img;
+      }
 
       // Re-trigger caption entrance animation
       const cap = document.getElementById("captionBox");
@@ -1180,7 +1417,8 @@
       void cap.offsetWidth;
       cap.classList.add("caption-enter");
 
-      document.getElementById("sceneStepLabel").textContent = `آية ${activeSceneIdx + 1} من ${sceneList.length}`;
+      const ayahDisplayNum = scene.numberInSurah || (activeSceneIdx + 1);
+      document.getElementById("sceneStepLabel").textContent = `آية ${ayahDisplayNum} من ${activeSurah ? activeSurah.verses : sceneList.length}${scene.hasExactImg ? " · صورة مخصّصة" : ""}`;
       document.getElementById("sceneAyah").textContent = quoteAyah(scene.ayah);
       document.getElementById("sceneText").textContent = scene.text;
 
@@ -1221,8 +1459,8 @@
       dot.classList.toggle("animate-pulse", isVideoPlaying);
       img.classList.toggle("cam-paused", !isVideoPlaying);
       status.textContent = isVideoPlaying
-        ? `جاري عرض الآية ${activeSceneIdx + 1} من ${sceneList.length}...`
-        : "اضغط «تشغيل الفيديو» لمشاهدة السورة كاملة";
+        ? `جاري عرض الآية ${activeSceneIdx + 1} من ${sceneList.length}`
+        : "اضغط تشغيل لمشاهدة السورة";
       refreshIcons();
     }
 
@@ -1324,7 +1562,7 @@
         document.getElementById("audioStatusLabel").textContent = `جاهز للتشغيل · ${loadedAyahs.length} آيات بصوت الشيخ الحصري`;
       } catch (_) {
         const feat = FEATURED[surah.id];
-        loadedAyahs = feat ? feat.scenes.map((sc, i) => ({ numberInSurah: i + 1, text: sc.ayah, audio: null })) : [];
+        loadedAyahs = feat ? feat.scenes.map((sc, i) => ({ numberInSurah: sc.numberInSurah || (i + 1), text: sc.ayah, audio: null })) : [];
         errBox.innerHTML = "تعذّر الوصول حالياً إلى خادم الصوت المباشر (AlQuran Cloud). يمكنك مشاهدة القصة المصوّرة وقراءة الآيات، وعند توفر الاتصال ستعمل التلاوة تلقائياً بصوت الشيخ الحصري.";
         errBox.classList.remove("hidden");
         document.getElementById("audioStatusLabel").textContent = "وضع القراءة فقط (تعذّر بث الصوت حالياً)";
@@ -1340,12 +1578,15 @@
         list.innerHTML = `<div class="text-center py-6 text-slate-500 text-sm">لا توجد آيات محمّلة حالياً.</div>`;
         return;
       }
-      list.innerHTML = loadedAyahs.map((a, idx) => `
-        <button data-aidx="${idx}" class="ayah-row w-full text-right p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${idx === currentAyahIdx ? "ayah-active" : "bg-white border-slate-200 hover:bg-amber-50/50"}">
+      list.innerHTML = loadedAyahs.map((a, idx) => {
+        const vImg = activeSurah ? getVerseImage(activeSurah.id, Number(a.numberInSurah)) : null;
+        return `
+        <button data-aidx="${idx}" class="ayah-row w-full text-right p-3.5 sm:p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${idx === currentAyahIdx ? "ayah-active" : "bg-white border-slate-200 hover:bg-amber-50/50"}">
+          ${vImg ? `<img src="${vImg}" alt="آية ${a.numberInSurah}" loading="lazy" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-amber-200 shadow-sm shrink-0" />` : ""}
           <div class="font-quran text-xl sm:text-2xl text-slate-900 leading-loose flex-1">${quoteAyah(a.text)}</div>
-          <span class="w-8 h-8 rounded-full bg-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-1">${a.numberInSurah}</span>
-        </button>
-      `).join("");
+          <span class="w-8 h-8 rounded-full bg-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0">${a.numberInSurah}</span>
+        </button>`;
+      }).join("");
       list.querySelectorAll(".ayah-row").forEach(row => {
         row.addEventListener("click", () => {
           currentAyahIdx = Number(row.dataset.aidx);

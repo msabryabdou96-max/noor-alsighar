@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-alsighar-v1';
+const CACHE_NAME = 'noor-alsighar-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,15 @@ const APP_SHELL = [
   './night.jpg',
   './meadow.jpg',
   './desert.jpg',
-  './window.jpg'
+  './window.jpg',
+  './elephant.jpg',
+  './fig.jpg',
+  './horses.jpg',
+  './kawthar.jpg',
+  './pen.jpg',
+  './stars.jpg',
+  './sunrise.jpg',
+  './time.jpg'
 ];
 
 self.addEventListener('install', event => {
@@ -34,14 +42,17 @@ self.addEventListener('fetch', event => {
     return; // Always stream Quran text & audio directly from network
   }
   event.respondWith(
-    fetch(event.request)
-      .then(res => {
-        if (event.request.method === 'GET' && res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(event.request, clone)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then(cached => {
+      const networkFetch = fetch(event.request)
+        .then(res => {
+          if (event.request.method === 'GET' && res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(event.request, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return url.includes('/verses/') && cached ? cached : networkFetch;
+    })
   );
 });
