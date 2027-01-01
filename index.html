@@ -615,6 +615,18 @@
   </div>
 
   <script>
+    // If an image is missing in one JPEG extension, try the other once.
+    document.addEventListener("error", event => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement) || image.dataset.jpegFallbackTried) return;
+      const alternate = image.src.replace(/\.(jpe?g)(?=([?#]|$))/i, extension =>
+        extension.toLowerCase() === ".jpg" ? ".jpeg" : ".jpg"
+      );
+      if (alternate !== image.src) {
+        image.dataset.jpegFallbackTried = "true";
+        image.src = alternate;
+      }
+    }, true);
     // 13 Root Bespoke Illustrations + 105 Exact Ayah-by-Ayah Illustrations (SSS_AAA.jpg)
     const IMG_GARDEN   = "garden.jpg";
     const IMG_NIGHT    = "night.jpg";
@@ -633,11 +645,30 @@
     const SCENE_GALLERY = [IMG_GARDEN, IMG_MEADOW, IMG_DESERT, IMG_WINDOW, IMG_NIGHT];
     const CAM_MODES = ["cam-zoom-in", "cam-pan-right", "cam-zoom-out", "cam-pan-left"];
 
-    // Exact mapping of all 105 downloaded ayah-by-ayah illustrations
+    // Verse images use canonical .jpg names; the loader also tries .jpeg when needed.
+    const makeVerseImageMap = (surahId, verseCount) => Object.fromEntries(
+      Array.from({ length: verseCount }, (_, index) => {
+        const ayah = index + 1;
+        return [ayah, `${String(surahId).padStart(3, "0")}_${String(ayah).padStart(3, "0")}.jpg`];
+      })
+    );
+
     const VERSE_IMAGES = {
       1: { 1: "001_001.jpg", 2: "001_002.jpg", 3: "001_003.jpg", 4: "001_004.jpg", 5: "001_005.jpg", 6: "001_006.jpg", 7: "001_007.jpg" },
       78: { 6: "078_006.jpg", 7: "078_007.jpg", 8: "078_008.jpg", 9: "078_009.jpg", 10: "078_010.jpg" },
-      99: { 1: "099_001.jpg", 2: "099_002.jpg", 3: "099_003.jpg" },
+      87: makeVerseImageMap(87, 19),
+      88: makeVerseImageMap(88, 26),
+      89: makeVerseImageMap(89, 30),
+      90: makeVerseImageMap(90, 20),
+      91: makeVerseImageMap(91, 15),
+      92: makeVerseImageMap(92, 21),
+      93: makeVerseImageMap(93, 11),
+      94: makeVerseImageMap(94, 8),
+      95: makeVerseImageMap(95, 8),
+      96: makeVerseImageMap(96, 19),
+      97: makeVerseImageMap(97, 5),
+      98: makeVerseImageMap(98, 8),
+      99: makeVerseImageMap(99, 8),
       100: { 1: "100_001.jpg", 2: "100_002.jpg", 3: "100_003.jpg", 4: "100_004.jpg", 5: "100_005.jpg", 6: "100_006.jpg", 7: "100_007.jpg", 8: "100_008.jpg", 9: "100_009.jpg", 10: "100_010.jpg", 11: "100_011.jpg" },
       101: { 1: "101_001.jpg", 2: "101_002.jpg", 3: "101_003.jpg", 4: "101_004.jpg", 5: "101_005.jpg", 6: "101_006.jpg", 7: "101_007.jpg", 8: "101_008.jpg", 9: "101_009.jpg", 10: "101_010.jpg", 11: "101_011.jpg" },
       102: { 1: "102_001.jpg", 2: "102_002.jpg", 3: "102_003.jpg", 4: "102_004.jpg", 5: "102_005.jpg", 6: "102_006.jpg", 7: "102_007.jpg", 8: "102_008.jpg" },
