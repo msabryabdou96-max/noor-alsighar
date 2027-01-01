@@ -78,7 +78,34 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Fullscreen video stage fallback (works on mobile & embedded browsers) */
+    #videoStage.stage-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      z-index: 120 !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      aspect-ratio: auto !important;
+      margin: 0 !important;
+    }
+    #videoStage:fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      aspect-ratio: auto !important;
+    }
   </style>
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="نور الصغار" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -372,7 +399,7 @@
         <!-- SUB-TAB 1: CINEMATIC VIDEO STORYBOOK FOR EVERY AYAH -->
         <div id="ltab-story" class="space-y-3.5">
           <!-- Video Stage -->
-          <div class="relative rounded-3xl overflow-hidden shadow-lg border-2 border-amber-200 bg-slate-950 aspect-[4/3] sm:aspect-[16/9]">
+          <div id="videoStage" class="relative rounded-3xl overflow-hidden shadow-lg border-2 border-amber-200 bg-slate-950 aspect-[4/3] sm:aspect-[16/9]">
             <img id="storyImg" src="" alt="مشهد توضيحي" class="w-full h-full object-cover cam-zoom-in" />
 
             <!-- Ambient glow sheen -->
@@ -396,6 +423,9 @@
                 <button id="toggleVideoPlayBtn" class="px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1 shadow transition">
                   <i data-lucide="play" id="videoPlayIcon" class="w-3.5 h-3.5 fill-current"></i>
                   <span id="videoPlayText">تشغيل الفيديو</span>
+                </button>
+                <button id="fullscreenVideoBtn" class="w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-950/90 text-white border border-white/20 flex items-center justify-center backdrop-blur transition" title="وضع ملء الشاشة" aria-label="وضع ملء الشاشة">
+                  <i data-lucide="maximize-2" id="fullscreenIcon" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
@@ -1104,6 +1134,7 @@
     }
 
     function closeLesson() {
+      exitStageFullscreen();
       stopVideoPlayback();
       stopAudioAll();
       stopParticleLoop();
@@ -1585,10 +1616,68 @@
       showToast("تمت إعادة تعيين التقدّم بنجاح");
     });
 
+    // Fullscreen Video Stage Toggle (Native API + CSS full-viewport fallback)
+    let isStageFullscreen = false;
+    function updateFullscreenUI() {
+      const icon = document.getElementById("fullscreenIcon");
+      const btn = document.getElementById("fullscreenVideoBtn");
+      if (icon) icon.setAttribute("data-lucide", isStageFullscreen ? "minimize-2" : "maximize-2");
+      if (btn) btn.title = isStageFullscreen ? "الخروج من ملء الشاشة" : "وضع ملء الشاشة";
+      refreshIcons();
+      setTimeout(() => { if (activeTab === "story") initParticles(); }, 80);
+    }
+
+    function exitStageFullscreen() {
+      const stage = document.getElementById("videoStage");
+      if (stage) stage.classList.remove("stage-fullscreen");
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      isStageFullscreen = false;
+      updateFullscreenUI();
+    }
+
+    function toggleStageFullscreen() {
+      const stage = document.getElementById("videoStage");
+      if (!stage) return;
+      if (isStageFullscreen || document.fullscreenElement) {
+        exitStageFullscreen();
+        return;
+      }
+      isStageFullscreen = true;
+      stage.classList.add("stage-fullscreen");
+      if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {
+          // Keep CSS full-viewport fallback active when native fullscreen is blocked
+        });
+      }
+      updateFullscreenUI();
+    }
+
+    document.getElementById("fullscreenVideoBtn").addEventListener("click", toggleStageFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && isStageFullscreen) {
+        const stage = document.getElementById("videoStage");
+        if (stage) stage.classList.remove("stage-fullscreen");
+        isStageFullscreen = false;
+        updateFullscreenUI();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isStageFullscreen) exitStageFullscreen();
+    });
+
     // Init
     updateHeaderAndHero();
     renderSurahGrid();
     refreshIcons();
+  
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
